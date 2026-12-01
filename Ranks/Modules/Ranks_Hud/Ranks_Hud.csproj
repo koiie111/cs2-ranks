@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PanoramaManagerPath Condition="'$(PanoramaManagerPath)' == ''">$(MSBuildProjectDirectory)/obj/panorama-v23/plugins/TextInput/PanoramaManager.dll</PanoramaManagerPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CounterStrikeSharp.API" Version="1.0.374" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../RanksApi/RanksApi.csproj" Private="false" />
+    <Reference Include="PanoramaManager" HintPath="$(PanoramaManagerPath)" Private="true" />
+  </ItemGroup>
+  <Target Name="RestorePanoramaManager" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(PanoramaManagerPath)')">
+    <DownloadFile SourceUrl="https://github.com/Next-il/PanoramaManager/releases/download/v23/panoramamanager-v23.zip" DestinationFolder="$(BaseIntermediateOutputPath)" />
+    <VerifyFileHash File="$(BaseIntermediateOutputPath)panoramamanager-v23.zip" Hash="9e236e3a2caa8baea2ef95894779fe6c318dc7527f6e2363c79739c3cd3434db" Algorithm="SHA256" />
+    <Unzip SourceFiles="$(BaseIntermediateOutputPath)panoramamanager-v23.zip" DestinationFolder="$(BaseIntermediateOutputPath)panorama-v23" />
+  </Target>
+</Project>

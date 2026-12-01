@@ -1,0 +1,2 @@
+# Unified diff context lines, including a final empty context line, are significant.
+compatibility/*.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

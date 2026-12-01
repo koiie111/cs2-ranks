@@ -1958,6 +1958,9 @@
         );
         return (
           hero +
+          (gameMode === "mirage" || gameMode === "dm"
+            ? '<p class="sub monthly-decay">1-го числа каждого месяца игроки с 30 000 опыта и больше теряют 10% опыта.</p>'
+            : "") +
           `<div class="cards">${[
             ["Моя статистика", "chart-bar", "stats"],
             ["Лидеры", "trophy", "board"],

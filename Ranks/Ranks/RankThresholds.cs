@@ -13,7 +13,10 @@ internal sealed class RankThresholds
                 level += group.Count();
                 return (group.Key, group.First().Key, level);
             }).ToArray();
+        Values = Array.AsReadOnly(_thresholds);
     }
+
+    public IReadOnlyList<(int Required, string Name, int Level)> Values { get; private set; } = null!;
 
     public (string Name, int Level, long NextXp) Find(long experience)
     {

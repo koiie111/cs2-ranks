@@ -1,0 +1,61 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using CounterStrikeSharp.API.Core;
+
+namespace RanksHud;
+
+public sealed class HudConfig : BasePluginConfig
+{
+    public bool Enabled { get; set; } = true;
+    public string Website { get; set; } = "https://4ill.ru";
+    public int ServerId { get; set; }
+    public string ApiKeyEnvironment { get; set; } = "RANKS_HUD_API_KEY";
+    public bool Premier { get; set; }
+    public bool ExternalPromotion { get; set; }
+}
+
+internal sealed record SiteRow(string Label, JsonObject? Next, string? Link, string? Prompt, string? Icon, string? Rating, string? Command, string? Map);
+internal sealed class SitePage
+{
+    public string? Title { get; init; }
+    public string? Description { get; init; }
+    public SiteRow[] Rows { get; init; } = [];
+    public int Level { get; init; }
+    [JsonPropertyName("monthly_decay")] public bool MonthlyDecay { get; init; }
+    [JsonPropertyName("can_mutate")] public bool CanMutate { get; init; }
+    [JsonPropertyName("rank_type")] public string? RankType { get; init; }
+}
+
+internal sealed class HudSite(HudConfig config) : IDisposable
+{
+    private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(8) };
+    public bool Configured => config.ServerId > 0 && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(config.ApiKeyEnvironment));
+    internal static JsonObject Screen(string screen) => new() { ["screen"] = screen };
+
+    public async Task<SitePage> Read(ulong steam, string session, JsonObject query)
+    {
+        if (!Configured) throw new InvalidOperationException("Сайт не подключён к этому серверу.");
+        Uri endpoint = new(new Uri(config.Website), "/api/ranks-hud/v1/screen");
+        if (endpoint.Scheme != "https" && !endpoint.IsLoopback) throw new InvalidOperationException("Для подключения сайта нужен HTTPS.");
+        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Environment.GetEnvironmentVariable(config.ApiKeyEnvironment));
+        request.Content = JsonContent.Create(new { schema_version = 1, server_id = config.ServerId, steam = steam.ToString(), session, query });
+        using var response = await client.SendAsync(request).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            if ((int)response.StatusCode == 403) throw new InvalidOperationException("Действие недоступно для этого режима или уровня доступа.");
+            throw new HttpRequestException("Сайт недоступен.");
+        }
+        return await response.Content.ReadFromJsonAsync<SitePage>().ConfigureAwait(false) ?? throw new JsonException();
+    }
+
+    public string? Link(string value)
+    {
+        Uri origin = new(config.Website);
+        return Uri.TryCreate(origin, value, out var link) && link.Scheme == origin.Scheme && link.Authority == origin.Authority ? link.AbsoluteUri : null;
+    }
+    public void Dispose() => client.Dispose();
+}

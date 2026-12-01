@@ -1,0 +1,6 @@
+<root>
+  <styles><include src="s2r://panorama/styles/custom_game/ranks_hud.vcss_c" /></styles>
+  <Panel class="Outer" hittest="false">
+<Panel id="RanksProgress" class="Progress Hide" hittest="false"><Panel id="ProgressIcon" class="Icon" hittest="false"><Label class="Rating" text="{s:ProgressIconRating}" hittest="false" /></Panel><Panel id="ProgressText" class="Stack" hittest="false"><Label class="Text ProgressRank" text="{s:rankName}" hittest="false" /><Label class="Text" text="{s:points}" hittest="false" /><Panel id="ProgressFillTrack" class="Track" hittest="false"><Panel id="ProgressFill" class="Fill" hittest="false"></Panel></Panel><Label class="Muted" text="{s:remaining}" hittest="false" /></Panel></Panel>
+  </Panel>
+</root>

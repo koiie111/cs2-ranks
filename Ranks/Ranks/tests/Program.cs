@@ -39,6 +39,26 @@ if (first.Playtime.TotalSeconds != 5 || second.Playtime.TotalSeconds != 6 ||
     Ranks.Ranks.CombineSaves(first, second)?.Playtime.TotalSeconds != 11 ||
     Ranks.Ranks.CombineSaves(second, resetSave) != null)
     throw new InvalidOperationException("Fractional timer drift or coalescing across a reset");
+// Applied notifications do no work when no HUD is subscribed.
+var notifications = (Ranks.Ranks)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Ranks.Ranks));
+var fakePlayer = (CounterStrikeSharp.API.Core.CCSPlayerController)
+    System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(CounterStrikeSharp.API.Core.CCSPlayerController));
+for (var index = 0; index < 1000; index++) notifications.NotifyPoints(fakePlayer, index, index + 1);
+var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+for (var index = 0; index < 100000; index++) notifications.NotifyPoints(fakePlayer, index, index + 1);
+if (GC.GetAllocatedBytesForCurrentThread() != allocatedBefore)
+    throw new InvalidOperationException("Closed HUD applied notification allocated");
+var applied = new List<(int Before, int After)>();
+notifications.PointsChanged += (_, before, after) => applied.Add((before, after));
+notifications.NotifyPoints(fakePlayer, 100, 100);
+notifications.NotifyPoints(fakePlayer, 100, 42);
+if (!applied.SequenceEqual(new[] { (100, 42) }))
+    throw new InvalidOperationException("Applied XP notification did not report the final change exactly once");
+var exposed = new RankThresholds(new Dictionary<string, int> { ["first"] = 0, ["second"] = 100 });
+if (!exposed.Values.SequenceEqual(new[] { (0, "first", 1), (100, "second", 2) }) ||
+    exposed.Values is (int Required, string Name, int Level)[])
+    throw new InvalidOperationException("HUD thresholds differ from rank lookup or expose a mutable array");
+Console.WriteLine("Applied XP notifications, zero closed-HUD allocations and read-only thresholds passed.");
 await DatabaseQueueChecks.Run();
 var config = GenerateRanks(25);
 var thresholds = new RankThresholds(config);

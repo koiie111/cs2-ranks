@@ -1,0 +1,72 @@
+.Outer { width:100%; height:100%; z-index:99999; }
+.Hide { visibility:collapse; } .Hide.show { visibility:visible; }
+.Window,.Progress,.Promotion { background-color:#191e20f9; border:1px solid #536059; border-radius:9px; }
+.Window { align:center center; width:654px; padding:16px 21px; flow-children:down; }
+.Header,.Footer { width:100%; height:40px; }
+.Header {border-bottom:1px solid #374241;} .Footer {border-top:1px solid #374241;margin-top:8px;}
+.Text,.Big,.Muted,.Caption,.Dark,.Note,.Accent,.RowText,.Rating {font-family:Arial; color:#f1f3ed; font-size:17px; vertical-align:center;text-overflow:ellipsis;}
+.Big {font-size:26px;font-weight:bold;} .Muted,.Note {font-size:17px;color:#c2cbbf;white-space:normal;}
+.Accent {color:#d5f780;} .Caption {font-weight:bold;} .Note {width:100%;margin-top:5px;}
+.Cards,.Hero,.Progress,.Promotion {flow-children:right;} .Stack,.HeroData,#RanksHome {flow-children:down;} #RanksHome,#RanksPage,.Cards {width:100%;}
+.Hero {width:100%;margin-top:10px;padding:14px;background-color:#30392e;border:1px solid #4f594b;border-radius:7px;}
+.HeroData {width:414px;vertical-align:center;} .Icon {width:82px;height:34px;background-size:100% 100%;background-position:center;background-repeat:no-repeat;vertical-align:center;}
+#HeroIcon {width:125px;height:60px;margin-right:15px;} .Rating {align:center center;font-size:16px;font-weight:bold;font-style:italic;margin-left:9px;}
+.Track {height:4px;width:100%;background-color:#52604c;margin:5px 0;} .Fill {width:100%;height:100%;background-color:#d5f780;}
+.Card,.Row,.Back,.Prev,.Next,.Close,.Play {background-color:#272e30;border:1px solid #414a49;border-radius:5px;}
+.Card {width:194px;height:51px;margin:9px 6px 0px 0px;padding:7px 10px;} .Row {width:100%;height:32px;margin-top:3px;padding:0px 8px;} .RowText {width:495px;} .Row .Icon {horizontal-align:right;height:26px;}
+.Back,.Prev,.Next,.Close,.Play {vertical-align:center;padding:3px 12px;} .Close,.Play {horizontal-align:right;} .Prev {margin-left:215px;} .Next {margin-left:270px;}
+.Play {background-color:#d5f780;} .Dark {color:#203014;}
+.Progress {align:right bottom;margin-right:3.5%;margin-bottom:37%;padding:8px 10px;} #ProgressText {width:210px;margin-left:9px;}
+.Promotion {align:center top;margin-top:12%;padding:9px 14px;} #PromotionText {margin-left:12px;}
+Button:hover {brightness:1.28;}
+.step-0 {clip:rect(0%,0%,100%,0%);}
+.step-1 {clip:rect(0%,5%,100%,0%);}
+.step-2 {clip:rect(0%,10%,100%,0%);}
+.step-3 {clip:rect(0%,15%,100%,0%);}
+.step-4 {clip:rect(0%,20%,100%,0%);}
+.step-5 {clip:rect(0%,25%,100%,0%);}
+.step-6 {clip:rect(0%,30%,100%,0%);}
+.step-7 {clip:rect(0%,35%,100%,0%);}
+.step-8 {clip:rect(0%,40%,100%,0%);}
+.step-9 {clip:rect(0%,45%,100%,0%);}
+.step-10 {clip:rect(0%,50%,100%,0%);}
+.step-11 {clip:rect(0%,55%,100%,0%);}
+.step-12 {clip:rect(0%,60%,100%,0%);}
+.step-13 {clip:rect(0%,65%,100%,0%);}
+.step-14 {clip:rect(0%,70%,100%,0%);}
+.step-15 {clip:rect(0%,75%,100%,0%);}
+.step-16 {clip:rect(0%,80%,100%,0%);}
+.step-17 {clip:rect(0%,85%,100%,0%);}
+.step-18 {clip:rect(0%,90%,100%,0%);}
+.step-19 {clip:rect(0%,95%,100%,0%);}
+.step-20 {clip:rect(0%,100%,100%,0%);}
+.competitive1 {background-image:url("s2r://materials/ranks_hud/competitive1.vtex");}
+.competitive2 {background-image:url("s2r://materials/ranks_hud/competitive2.vtex");}
+.competitive3 {background-image:url("s2r://materials/ranks_hud/competitive3.vtex");}
+.competitive4 {background-image:url("s2r://materials/ranks_hud/competitive4.vtex");}
+.competitive5 {background-image:url("s2r://materials/ranks_hud/competitive5.vtex");}
+.competitive6 {background-image:url("s2r://materials/ranks_hud/competitive6.vtex");}
+.competitive7 {background-image:url("s2r://materials/ranks_hud/competitive7.vtex");}
+.competitive8 {background-image:url("s2r://materials/ranks_hud/competitive8.vtex");}
+.competitive9 {background-image:url("s2r://materials/ranks_hud/competitive9.vtex");}
+.competitive10 {background-image:url("s2r://materials/ranks_hud/competitive10.vtex");}
+.competitive11 {background-image:url("s2r://materials/ranks_hud/competitive11.vtex");}
+.competitive12 {background-image:url("s2r://materials/ranks_hud/competitive12.vtex");}
+.competitive13 {background-image:url("s2r://materials/ranks_hud/competitive13.vtex");}
+.competitive14 {background-image:url("s2r://materials/ranks_hud/competitive14.vtex");}
+.competitive15 {background-image:url("s2r://materials/ranks_hud/competitive15.vtex");}
+.competitive16 {background-image:url("s2r://materials/ranks_hud/competitive16.vtex");}
+.competitive17 {background-image:url("s2r://materials/ranks_hud/competitive17.vtex");}
+.competitive18 {background-image:url("s2r://materials/ranks_hud/competitive18.vtex");}
+.premier0 {background-image:url("s2r://materials/ranks_hud/premier0.vtex");}
+.premier5 {background-image:url("s2r://materials/ranks_hud/premier5.vtex");}
+.premier10 {background-image:url("s2r://materials/ranks_hud/premier10.vtex");}
+.premier15 {background-image:url("s2r://materials/ranks_hud/premier15.vtex");}
+.premier20 {background-image:url("s2r://materials/ranks_hud/premier20.vtex");}
+.premier25 {background-image:url("s2r://materials/ranks_hud/premier25.vtex");}
+.premier30 {background-image:url("s2r://materials/ranks_hud/premier30.vtex");}
+
+.HeroChevron {ignore-parent-flow:true;align:right center;margin-right:16px;font-size:32px;color:#c2cbbf;}
+.ProgressRank {font-size:16px;font-weight:bold;width:210px;text-overflow:ellipsis;}
+
+.HeroData .Muted,#ProgressText .Muted {width:100%;}

@@ -1,0 +1,6 @@
+<root>
+  <styles><include src="s2r://panorama/styles/custom_game/ranks_hud.vcss_c" /></styles>
+  <Panel class="Outer" hittest="false">
+<Panel id="RanksPromotion" class="Promotion Hide" hittest="false"><Panel id="PromotionIcon" class="Icon" hittest="false"><Label class="Rating" text="{s:PromotionIconRating}" hittest="false" /></Panel><Panel id="PromotionText" class="Stack" hittest="false"><Label text="Повышение" class="Accent" hittest="false" /><Label class="Text" text="{s:promotion}" hittest="false" /></Panel></Panel>
+  </Panel>
+</root>

@@ -10,10 +10,43 @@ internal static class DatabaseQueueChecks
 
     public static async Task Run()
     {
+        await ConfirmedWritesReportExactResult();
         await ReloadWaitsForFinalWrite();
         await SlowWriteDoesNotBlockOtherPlayers();
         await MassDisconnectLeavesRoomForLoads();
         Console.WriteLine("Database queue reload handoff, slow-write isolation, snapshot coalescing and reset order passed.");
+    }
+
+    private static async Task ConfirmedWritesReportExactResult()
+    {
+        var started = Signal();
+        var release = Signal();
+        var writes = new List<int>();
+        var errors = 0;
+        var queue = new PlayerDatabaseQueue<Snapshot>(async snapshot =>
+        {
+            if (snapshot.Experience == 1)
+            {
+                started.TrySetResult();
+                await release.Task;
+            }
+            if (snapshot.Experience == 3) throw new IOException("Synthetic write failure");
+            writes.Add(snapshot.Experience);
+        }, (_, newer) => newer, _ => errors++);
+        queue.Save(1, new Snapshot(1, 0));
+        await started.Task.WaitAsync(Timeout);
+        var reset = queue.SaveConfirmed(1, new Snapshot(2, 0));
+        var failed = queue.SaveConfirmed(1, new Snapshot(3, 0));
+        queue.Save(1, new Snapshot(4, 0));
+        if (reset.IsCompleted || failed.IsCompleted)
+            throw new InvalidOperationException("Reset confirmed before preceding save drained");
+        release.TrySetResult();
+        if (!await reset.WaitAsync(Timeout) || await failed.WaitAsync(Timeout))
+            throw new InvalidOperationException("Incorrect exact reset completion result");
+        await Task.WhenAll(queue.Seal().Values).WaitAsync(Timeout);
+        if (!writes.SequenceEqual(new[] { 1, 2, 4 }) || errors != 1)
+            throw new InvalidOperationException("Confirmed reset was coalesced or blocked the following write");
+        Console.WriteLine("Exact reset snapshot completion, failed-save result and lane recovery passed.");
     }
 
     public static async Task RunMariaDb(Database original, Database replacement, string connectionString,

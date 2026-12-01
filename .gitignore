@@ -25,3 +25,7 @@ Ranks/Modules/ignore/
 *addons/
 
 Ranks_/
+/artifacts/
+/addon/previews/
+*.vpk
+__pycache__/
