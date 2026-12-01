@@ -3,6 +3,10 @@
 # Player Ranking
 Each player is assigned a rank based on their accumulated experience points. Ranks range from "None" to the prestigious "The Global Elite."
 
+## Panorama HUD
+
+Players can open `!ranks` to see their rank, progress, statistics and leaderboards. See the [HUD installation and configuration guide](docs/ranks-hud.md) for the optional module, matching client resources and website API.
+
 # Experience Points
 Players earn experience points for various in-game achievements, such as kills, assists, and MVP awards. Experience contributes to both their rank and overall score.
 
