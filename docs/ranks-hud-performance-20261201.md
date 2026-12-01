@@ -23,9 +23,9 @@
 
 Измерен `Ranks_Hud.dll` SHA-256 `E45AF1BE2969635350C6241FA948053A84194F4E9613F533A2F6608D16E3680C`; Core `480085205B2CB9E845F30B9D079180927F342CD9968D0DDD83F98C20AC3A2F6D`, API `E69B5BC255DEA8F93A1100EAA0D966BC6DCEF952CAE78C700434BEF2A27717D5`. Payload ресурсов — latest `ranks-hud-v1-decay-gate`, установлен loose. Чистый cold start после deferred enumeration больше не дал Globals exception.
 
-Один реальный controller,1920×1080, `engine_no_focus_sleep=0`, `fps_max=120`. Ввод XP — API,16 изменений каждые0.25 simulation seconds, без переходов уровня; естественная игровая статистика остановлена только в QA. Пять фаз по12 simulation seconds: первые2 прогрев, следующие10 измерение (640 XP samples и40 paint samples/фазу). Baseline временно отписывает и восстанавливает настоящий HUD observer.
+Один реальный controller, 1920×1080, `engine_no_focus_sleep=0`, `fps_max=120`. Ввод XP — API, 16 изменений каждые 0.25 simulation seconds, без переходов уровня; естественная игровая статистика остановлена только в QA. Пять фаз по 12 simulation seconds: первые 2 прогрев, следующие 10 измерение (640 XP samples и 40 paint samples/фазу). Baseline временно отписывает и восстанавливает настоящий HUD observer.
 
-| Фаза | Applied API p95/p99,мкс | Managed B/call | Добавлено к baseline |
+| Фаза | Applied API p95/p99, мкс | Managed B/call | Добавлено к baseline |
 |---|---:|---:|---:|
 | Observer отключён |5.1/5.9|32|—|
 | HUD закрыт,promotion выключен |6.1/7.0|32|**0 B**|
@@ -33,9 +33,9 @@
 | Home открыт |15.5/20.1|61.775|включает one-shot scheduling|
 | Stats открыт |12.1/14.2|85.1375|включает one-shot scheduling|
 
-32 B baseline остаются внутри настоящего native-backed API. Предыдущий DLL добавлял104 B в закрытом HUD; после выноса closures оставалось32 B из лишнего SteamID getter, после окончательной правки добавлено0 B в обоих закрытых режимах.
+32 B baseline остаются внутри настоящего native-backed API. Финальный observer добавляет 0 B в обоих закрытых режимах.
 
-Прямой настоящий paint через compiled delegate: Home p95/p99 **20.9/23.4мкс**,1112 B/call; Stats **34.6/36.8мкс**,5200 B/call. Driver добавляет direct paint поверх обычного one-shot repaint: это инструментированный stress fixture. XP подаётся пакетами; это не48 разных живых клиентов.
+Home repaint через compiled delegate: p95/p99 **20.9/23.4 мкс**, 1112 B/call. Числа Stats **34.6/36.8 мкс**, 5200 B/call относятся к **открытию экрана Stats**, включая dispatch standing-запроса, без ожидания HTTP. В измеренном driver ошибочно вызывался wrapper `Stats`, тогда как штатный repaint выполняет `DrawStats`; это породило лишние standing-запросы в stress-фазе. Поэтому эти числа не считаются стоимостью repaint Stats. Runner исправлен на `DrawStats`; новых native repaint-цифр пока нет. XP подаётся пакетами, direct rendering добавлен поверх обычного one-shot repaint; 48 разных живых клиентов не запускались.
 
 Server OnTick wall intervals,p95/p99: Home **17.0735/17.3140мс**, Stats **17.1141/17.4766мс**. Baseline p99 30.4066мс,max31.4105мс; в начале серии был foreground activation от read-only capture, рабочий стол не изолировался от других приложений. Это интервалы server callbacks в listen client, **не GPU frame time и не доказательство renderer FPS**. Timer ограничивает обновления четырьмя на simulation second; при замедленной listen simulation wall cadence может быть ниже.
 
@@ -46,42 +46,48 @@ python tools/perf/ranks-native/summarize_hud.py E:/tmp/ranks-hud-perf-20261201/f
 
 Сырые финальные samples,SHA и acceptance snapshots скопированы в `E:/tmp/ranks-hud-perf-20261201/final-native-hud-results`; последующая DM-проверка не должна их перезаписывать.
 
+Последующая Release-сборка дала Core SHA `197C8B18DF731432BC7B77D01FFFF824A58CD091B7A2093DE1EBE29813547EB6` и HUD SHA `94E2E214B729FC2967A4E2C0EFA29EBC4C51D80DE0BE123E80A4E1B23D4F63E7`. Сравнение IL из PE с измеренным backup подтвердило побайтовое совпадение Core ApplyStats/UpdateUserStatsLocal/NotifyPoints/API Set-Give-Take и HUD PointsChanged/ScheduleProgress/QueueProgress/Promote/RankIndex/PaintProgress/Stats/DrawStats/OnAllPluginsLoaded. Поэтому измерения относятся к тем же горячим путям текущего Release. Вся solution собрана с 0 ошибками и 3 ранее существовавшими предупреждениями.
+
 ## SQL и безопасность действий
 
-`CoreChecks --database` выполнен на отдельной MySQL8.0.43 / loopback43318 с уникальными временными таблицами. Прошли24 concurrent first joins, delayed/locked save,idempotent reset/reload, независимая авторизация во время блокировки,new/legacy/migrated Hits schemas. Проверка нашла и исправила legacy `ResetPlayerData`: колонку `rank` нужно экранировать на MySQL8. Suite исторически печатает MariaDB, фактический движок этого прогона — MySQL8.
+`CoreChecks --database` выполнен на отдельной MySQL 8.0.43 / loopback 43318 с уникальными временными таблицами. Прошли 24 concurrent first joins, delayed/locked save, idempotent reset/reload, независимая авторизация во время блокировки, new/legacy/migrated Hits schemas. Проверка нашла и исправила legacy `ResetPlayerData`: колонку `rank` нужно экранировать на MySQL 8. Suite исторически печатает MariaDB, фактический движок этого прогона — MySQL 8.
 
 Для SQL suite переменная `RANKS_CHECKS_MYSQL` переопределяет connection string выделенной тестовой базы; строка не печатается. Suite создаёт и удаляет только таблицы со случайным `checks_` prefix.
 
-XP target исправлен отдельно: `#userid` использует UserId, старый общий `#slot` helper сохранён. Регрессия со slot2/userid17 против slot17/userid99, hostuserid0 и отсутствующим ID прошла.
+XP target исправлен отдельно: `#userid` использует UserId, старый общий `#slot` helper сохранён. Регрессия со slot 2 / userid 17 против slot 17 / userid 99, host userid 0 и отсутствующим ID прошла.
 
-Новая форма `ranks_commit` на реальном LAN выдержала5 секунд без ввода:350XP сохранились, fixture adjust1→1. Cancel также оставил350. Две явные последовательные инъекции server-side `MenuEvent(ranks_commit)` дали450XP и **ровно один** новый adjust1→2. Это проверяет реальный handler→HTTP fixture→API chain и одноразовый callback; server route не выдаётся за физический native click. Ранний вариант формы отклонён после неожиданного результата при обнаруженном параллельном вводе; приёмка относится к dedicated commit-кнопке. Founder отдельно снял форму read-only1280×960.
+Новая форма `ranks_commit` на реальном LAN выдержала 5 секунд без ввода: 350 XP сохранились, fixture adjust 1→1. Cancel также оставил 350. Две явные последовательные инъекции server-side `MenuEvent(ranks_commit)` дали 450 XP и **ровно один** новый adjust 1→2. Это проверяет реальный handler→HTTP fixture→API chain и одноразовый callback; server route не выдаётся за физический native click. Ранний вариант формы отклонён после неожиданного результата при обнаруженном параллельном вводе; приёмка относится к dedicated commit-кнопке. Founder отдельно снял форму read-only 1280×960.
 
 ## Персональная notice без нового HTTP
 
-На открытом Home ordinary-policy=true:29999→30000→30001→29999 дали отправленное session state `RanksDecay.show`:false→true→true→false. Между значениями600мс; context request counter8→8. Значение взято из cache реально отправленных native classes, дополняется чистым визуальным кадром1920×1080 при30000. Это не браузерная модель. Founder также подтвердил обновление notice и bar при переходе29999→30000 без открытия Home.
+На открытом Home ordinary-policy=true: 29999→30000→30001→29999 дали отправленное session state `RanksDecay.show`:false→true→true→false. Между значениями 600мс; context request counter 8→8. Значение взято из cache реально отправленных native classes, дополняется чистым визуальным кадром 1920×1080 при 30000. Это не браузерная модель. Founder также подтвердил обновление notice и bar при переходе29999→30000 без открытия Home.
 
 ## VPK runtime
 
-CRC/MD5 пакетов проверены независимо. Native VPK mount остаётся **неподтверждённым**: startup с custom VPK давал ранний minidump/stall до CSS; часть попыток совпала с другими CS2 процессами и занятым UDP27985. Позднее встречался ранний startup stall и на loose-контроле, поэтому причиной не объявляется формат пакета. UI/perf выше выполнены на loose payload, совпадающем с manifest. Чужие процессы не останавливались. Для собственных дальнейших запусков выбран27996 и `-multirun`.
+CRC/MD5 пакетов проверены независимо. Native VPK mount остаётся **неподтверждённым**: startup с custom VPK давал ранний minidump/stall до CSS; часть попыток совпала с другими CS2 процессами и занятым UDP 27985. Позднее встречался ранний startup stall и на loose-контроле, поэтому причиной не объявляется формат пакета. UI/perf выше выполнены на loose payload, совпадающем с manifest. Чужие процессы не останавливались. Для собственных дальнейших запусков выбран 27996 и `-multirun`.
 
-## Фикстура fan-out
+## Fan-out: отдельная модель
 
-`python tools/perf/ranks-native/fanout_model.py` — детерминированная модель расписания, без CS2, native UI и HTTP. Вход: 0/1/24/48 viewers, 64 XP events/s/viewer, один ожидающий таймер 250 мс/viewer. В steady state верхняя граница repaint — соответственно 0/4/96/192 в секунду, одновременно ожидает не более одного таймера на viewer. При синхронном открытии 48 viewers или одновременном завершении задержанного открытия возможен burst 48 paints в одном tick. Это количество операций, не измеренная latency; 48 настоящих клиентов не запускались. Равномерное открытие уменьшает синхронизацию, но код не вводит глобальную очередь paint.
+`python tools/perf/ranks-native/fanout_model.py` — детерминированная фикстура расписания, без CS2 и HTTP: 0/1/24/48 viewers, 64 XP events/simulation second/viewer, один ожидающий таймер 250 мс/viewer. Верхняя граница steady repaint — 0/4/96/192 на simulation second. Синхронное открытие или одновременное завершение задержанных открытий может дать burst 48 paints в одном tick. Это количество операций, не измеренная latency; 24/48 human clients не запускались.
 
-## Воспроизведение
+## Воспроизведение и cleanup
 
-`tools/perf/ranks-native/RankQa.csproj` — небольшой driver для выделенной LAN-копии. Он автоматически переводит собственного локального non-bot controller в команду, дожидается Core load, завершает warmup, прогревает 64 callback batches, затем вызывает настоящие обработчики. После выгрузки JSON посылает `quit` только своему listen server. Использовать исключительно disposable QA-копию: driver меняет игровой режим локальной карты и статистику тестовой базы.
+Driver `tools/perf/ranks-native/RankQa.csproj` предназначен исключительно для disposable LAN-копии: он переводит локального controller в команду, завершает warmup, вызывает настоящие обработчики, пишет JSON и завершает свой listen server. Нужны независимые `gameinfo.gi`, cfg, addons, plugins/shared/configs/logs, свободный TCP/UDP порт, marker `ranks-perf-qa.marker` и выделенная loopback БД. Read-only бинарные файлы/VPK можно hard-link. Конфиг Core: MinPlayers=1, ShowExperienceMessages=false, InitialExperiencePoints=500, отдельная TableName/Connection; thresholds None=0,QA=500,QA2=1000.
 
-1. Подготовить независимую LAN-копию с Metamod/CSS; не менять обычную установку. Для read-only VPK/бинарных файлов допустимы hard links, для `gameinfo.gi`, cfg, addons, plugins/shared/configs/logs нужны независимые копии. В каталоге QA создать `ranks-perf-qa.marker`.
-2. Создать loopback-only MySQL с отдельным datadir и тестовой базой, настроить `configs/plugins/RanksCore/ranks.json`: `MinPlayers=1`, `ShowExperienceMessages=false`, `InitialExperiencePoints=500`, тестовая Connection и отдельная TableName; thresholds `None=0,QA=500,QA2=1000`.
-3. Собрать baseline/current Release. В QA установить зависимости Core, lang и общий `shared/RanksApi/RanksApi.dll` кандидата. Собрать `dotnet build tools/perf/ranks-native/RankQa.csproj -c Release`; установить только `RankQa.dll` в `plugins/RankQa`.
-4. Запустить:
+1. Собрать baseline/current Release и driver. В отдельную копию установить зависимости/lang Core, общий `shared/RanksApi/RanksApi.dll` кандидата и `plugins/RankQa/RankQa.dll`.
+2. Выполнить A/B runner и сводку:
 
 ```powershell
 pwsh -NoProfile -File tools/perf/ranks-native/run.ps1 -QaRoot E:/tmp/ranks-hud-perf-20261201 -BaselineOutput E:/codex-worktrees/cs2-ranks-followup/Ranks/Ranks/bin/Release/net8.0 -CurrentOutput E:/codex-worktrees/cs2-ranks-hud-preview/Ranks/Ranks/bin/Release/net8.0
 python tools/perf/ranks-native/summarize.py E:/tmp/ranks-hud-perf-20261201/results
 ```
 
-Runner отказывается работать без marker, при занятом TCP/UDP LAN порте или уже работающем целевом executable. При timeout завершает только собственный сохранённый PID с проверкой пути. После проверки завершить собственную MySQL через `mysqladmin --no-defaults --host=127.0.0.1 --port=43318 --user=root shutdown`; проверить отсутствие listeners. Сырые JSON текущего прогона находятся в `E:/tmp/ranks-hud-perf-20261201/results`.
+3. Для HUD вместо RankQa установить persistent `HudQa` из одноимённого подпроекта. Команды — `plugins/HudQa/command.json`, например `{"id":"unique","action":"open"}`. Поддержаны open,screen,close,xp,setxp,visual,diagnose,pause,baseline,promotionperf,perf,adminconfirm,routecancel,routecommit,quit. Visual — синтетические постоянные bar/toast с включённым progress preference. Route-команды инжектируют server-side PanelEvent. Ready/ack/error JSON отделяют обработку команды от визуального результата. Resolution/hideconsole через client commands на этой сборке ограничены FCVAR, acknowledged dispatch не считается изменением окна.
 
-`tools/perf/ranks-native/HudQa` — отдельный persistent driver для native HUD/визуальных проверок; не устанавливать вместе с `RankQa`. Команды через `plugins/HudQa/command.json`, например `{"id":"1","action":"open"}` — настоящий `css_ranks`; `screen` с value 0/1 — home/stats; `visual` — синтетические постоянные bar/toast; `close`; `xp` с value; `perf` с value 0/1/2 — closed/home/stats (12 секунд, первые 2 секунды прогрев); `quit`. `ready.json`, `ack.json`, `error.json` отделяют успешную загрузку и обработку команды от визуального результата. В perf driver принудительно выключает optional promotion/progress; это контроль измерения. `paint_body` измеряет прямой вызов настоящего метода рисования, дополнительно к XP events; поэтому режим perf — инструментированный stress fixture. `tickIntervalsMs` — интервал server OnTick, не GPU frame time.
+Для SQL suite `RANKS_CHECKS_MYSQL` переопределяет connection string отдельной тестовой базы; строка не печатается. Suite создаёт/удаляет только случайные `checks_` таблицы:
+
+```powershell
+dotnet run --project Ranks/Ranks/tests/CoreChecks.csproj -c Release -- --database
+```
+
+Собственные ordinary CS2 и MySQL остановлены; UDP 27996 / TCP 43318 освобождены, тестовая ranks_qa удалена. Чужие процессы не трогались. Архив ordinary DLL/config/gameinfo/source передан для отдельной DM-проверки: `E:/tmp/ranks-hud-perf-20261201/ordinary-backup`. Reusable launcher — `launch-qa.ps1` в том же QA root. Parent-owned HTTP fixture 43319 завершается его владельцем. Поздний clean1280 startup заблокирован одновременно работающим чужим GUI; повторять запуск бесконечно не стали. Уже имеются read-only confirm1280×960 и чистые 1920 кадры с notice/без notice.

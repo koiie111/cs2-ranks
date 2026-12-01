@@ -214,7 +214,7 @@ public sealed class HudQa : BasePlugin
         {
             var viewers=(System.Collections.IDictionary)Field("viewers");
             var viewer=viewers[player!.Slot]!;
-            var method=Target.GetType().GetMethod(name=="home"?"PaintProgress":"Stats",Flags)!;
+            var method=Target.GetType().GetMethod(name=="home"?"PaintProgress":"DrawStats",Flags)!;
             var arguments=name=="home"
                 ? new Expression[]{Expression.Constant(Field("menu")),Expression.Constant(player!),Expression.Constant(viewer),Expression.Constant("Hero")}
                 : new Expression[]{Expression.Constant(player!),Expression.Constant(viewer)};
