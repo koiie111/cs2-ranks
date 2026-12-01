@@ -94,13 +94,55 @@ def check(p):
     open_menu()
     click("Настройки")
     p.get_by_role("switch", name="Показывать повышение").click()
-    click("Сбросить статистику")
+    click("Полный сброс статистики")
     click("Отмена")
     has("Настройки")
-    click("Сбросить статистику")
+    click("Полный сброс статистики")
     click("Сбросить")
     has("Серебро I")
 
+    click("Моя статистика")
+    for label in ["Опыт", "Убийства", "Смерти", "Помощь", "Выстрелы", "Попадания"]:
+        assert (
+            p.locator(".metric")
+            .filter(has=p.get_by_text(label, exact=True))
+            .locator("b")
+            .inner_text()
+            == "0"
+        )
+    click("Попадания и урон", False)
+    assert set(p.locator(".metric b").all_text_contents()) == {"0"}
+    open_menu()
+    scenario("premier")
+    expect(p.locator(".hero .premier")).to_have_attribute(
+        "aria-label", re.compile("14.*880")
+    )
+    click("Настройки")
+    p.get_by_role("switch", name="Показывать прогресс в бою").click()
+    for square in [True, False]:
+        p.locator("#square" if square else "#wide").click()
+        click("В игру")
+        expect(p.locator("#combat .premier img")).to_be_visible()
+        panel = p.locator("#combat").bounding_box()
+        assert (
+            panel["y"] + panel["height"] < p.locator("#weaponSlots").bounding_box()["y"]
+        )
+        open_menu()
+    p.locator("#simulate").click()
+    expect(p.locator("#promotion .premier")).to_have_attribute(
+        "aria-label", re.compile("15.*000")
+    )
+    open_menu()
+    click("Лидеры")
+    expect(p.locator(".pod .premier img")).to_have_count(3)
+    p.locator("#mode").select_option("dm")
+    expect(p.locator(".pod .classic img")).to_have_count(3)
+    assert p.locator("button.boardrow .classic img").count() > 0
+    p.locator("#mode").select_option("bhop")
+    expect(p.locator(".boardrow .rank-art")).to_have_count(0)
+    open_menu()
+    click("Настройки")
+    p.get_by_role("switch", name="Показывать прогресс в бою").click()
     scenario("max")
     has("Высшее звание")
     scenario("new")
