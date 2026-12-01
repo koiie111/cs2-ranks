@@ -77,6 +77,8 @@ public sealed class HudQa : BasePlugin
             var command=JsonSerializer.Deserialize<Command>(text,new JsonSerializerOptions{PropertyNameCaseInsensitive=true})!;
             switch(command.Action)
             {
+                case "hideconsole": player!.ExecuteClientCommand("hideconsole"); Server.ExecuteCommand("hideconsole"); break;
+                case "progress": SetProgress(true); break;
                 case "routecommit":
                     for(var route=0;route<Math.Clamp(command.Value,1,2);route++)Route("ranks_commit");
                     break;
@@ -158,8 +160,16 @@ public sealed class HudQa : BasePlugin
         type.GetProperty("ElementId")!.SetValue(value,element);
         method.Invoke(Target,new[]{value});
     }
+    private void SetProgress(bool enabled)
+    {
+        var viewers=(System.Collections.IDictionary)Field("viewers");
+        var viewer=viewers[player!.Slot]!;
+        var pref=viewer.GetType().GetField("Prefs")!;
+        pref.SetValue(viewer,Activator.CreateInstance(pref.FieldType,new object[]{false,enabled}));
+    }
     private void Visual()
     {
+        SetProgress(true);
         hud!.OpenScreen!(player!,"home");
         var viewers=(System.Collections.IDictionary)Field("viewers");
         var viewer=viewers[player!.Slot]!;

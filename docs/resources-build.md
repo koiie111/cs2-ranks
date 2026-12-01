@@ -1,36 +1,46 @@
-# Сборка ресурсов Ranks HUD
+# Ranks HUD: ресурсы и нативная проверка
 
-Запуск из PowerShell: `./tools/build-resources.ps1`. Нужны Python 3 и CS2 Workshop Tools. Каталог CS2 задаётся через `-Cs2Root`. При наличии дополнительного валидатора укажите путь к его скрипту через `-Validator`. Используется отдельный addon `ranks_hud_review_20261201`; другой задаётся через `-Addon ranks_hud_<имя>`. Существующие VPK не перезаписываются: задайте новый `-Output`.
+## Сборка
 
-## Компиляция и контракт
+Из PowerShell в корне репозитория:
 
-Все 29 ресурсов собраны настоящим Valve resourcecompiler.exe. validate.py проверяет три XML и CSS с 33 свойствами. `addon/manifest.json` перечисляет исходники, compiled URIs и panel IDs. Старые IDs сохранены; намеренно добавлен `ranks_commit` перед пулом строк с `{s:commitLabel}` для отдельного канала подтверждения.
+```powershell
+./tools/build-resources.ps1 -Validator 'C:/Users/koiie/.codex/skills/cs2-panorama-hud/scripts/validate.py' -Output artifacts/ranks_hud_review_dir.vpk
+python tools/test_resources.py
+```
 
-`python tools/test_resources.py` — три проверки прошли: испорченные payload и MD5 отклоняются, IDs совпадают с manifest.
+Нужны Python 3 и установленные CS2 Workshop Tools. `-Cs2Root` задаёт путь установки, `-Addon ranks_hud_<имя>` — отдельный dev addon. `-Validator` необязателен: без него скрипт пропускает внешнюю Panorama-проверку. Уже существующий VPK не перезаписывается; выберите другой `-Output`.
 
-В финальных ресурсах: Hero › справа с отступом 16 виртуальных пикселей; Muted/Note — 17; прогресс содержит rankName размером 16, points, полоску и полностью переносимый remaining в колонке шириной 210. Background-size — 100% 100%; notice имеет явную ширину для переноса.
+Скрипт копирует исходники в отдельный content addon, запускает настоящий Valve resourcecompiler.exe и упаковывает только compiled URIs из `addon/manifest.json`. Обычные gameinfo, overrides, серверы и Workshop не меняются.
 
-## VPK
+## Итоговый пакет и контракт
 
-`tools/pack_vpk.py` адаптирован из существующего локального Drops packer. В этой установке CS2 нет vpk.exe. Создаётся VPK v2 с embedded data и стандартной секцией other-MD5 размером 48 байт. `tools/check_vpk.py` проверяет точный набор из 29 entries, длину, фактический CRC payload, три MD5 и соответствие свежим compiled files.
+Пакет decay-gate: ignored `artifacts/ranks_hud_decay_gate_dir.vpk`, 464838 байт, SHA256 `C3D5DCBF5918208194570DD08AB1C16366309EA990826556104B1E41E713E4E8`. Revision: `ranks-hud-v1-decay-gate`.
 
-Текущий пакет: ignored `artifacts/ranks_hud_commit_dir.vpk`, 464809 байт, SHA256 `AE2D1FFF0AE9EFC05B8809A951AEC310612E7207D41E8AAE32836C74EDAF2ED8`; revision `ranks-hud-v1-commit`. Лог вне git: `E:/tmp/ranks-hud-resource-build-commit.log`. Исходные PNG — необходимые assets; compiled files, VPK и screenshots игнорируются git.
+Все 29 ресурсов скомпилированы; три XML и CSS с 33 свойствами прошли validate.py. Старые panel IDs сохранены. Добавлены `ranks_commit` с `{s:commitLabel}` для отдельного канала подтверждения и `RanksDecay` с начальным `Note Hide` для порога 30 000 XP. Manifest фиксирует состав и IDs.
 
-**Нативное монтирование VPK пока не принято.** В изолированной копии были ранние падения и зависания при VPK mount; часть прогонов также конфликтовала с чужими процессами и портами. Проверенные структура, CRC и MD5 не доказывают engine acceptance. Loose compiled resources загружаются и отображаются. Пакеты не публиковались в Workshop и не устанавливались на прод.
+В этой установке CS2 нет vpk.exe. Используется адаптированный существующий локальный packer: VPK v2 с embedded data и стандартной секцией other-MD5. Проверяется точный состав из 29 entries, фактические payload CRC, длина, три MD5 и совпадение со свежими compiled files. Три теста проверяют повреждения пакета и контракт IDs. Исходные PNG нужны для сборки; VPK, compiled files и screenshots игнорируются git.
 
-## Нативные проверки
+## Нативный HUD
 
-Изолированный listen client предоставлен агентом core; gameinfo обычной установки не менялся. Чистые screenshots находятся в ignored `artifacts/screenshots/`:
+Loose compiled resources загружены в отдельную локальную копию CS2 с LAN listen server. Проверены реальные строки, иконки и клики, Hero ›, переносы, лидеры и отдельная кнопка подтверждения. При 1280×720 клик внутри пассивного bar сделал выстрел (ammo 13→12), внутри toast — второй (12→11): пассивные элементы не захватывают ввод.
 
-- 1280×720: home и stats, реальные клики; dialog variable transport работает. Клик внутри пассивного bar уменьшил ammo с 13 до 12, внутри toast — с 12 до 11. Пассивные элементы не захватывают ввод.
-- 1024×768 на final2 resources: `final-home-silver-1024x768.png` показывает Серебро IV, 350/400, remaining 50, обязательную строку про 1-е число и 30 000, Hero ›. `final-leaders-1024x768.png` — native клик, список, иконки и своя позиция.
+На последнем matched decay-gate build в открытом home проверены XP 29 999→30 000→30 001→29 999: подсказка false→true→true→false. Счётчик HTTP context остался 8→8; состояние обновляется от персонального Core event на game thread. При скрытии строка не оставляет пустого места. Имя ранга на боевой панели отправляется актуальной HUD DLL.
 
-При 1280×720 прежняя пассивная панель была x=1047, y=410, w=187, h=44; toast — x=569, y=86, w=142, h=40. Пистолет ниже и левее bar. После увеличения шрифта и колонки панель растёт вверх; остаток на 4:3 переносится и остаётся видимым. Верхняя строка rankName требует актуальную HUD DLL: старый runtime DLL её не отправлял.
+Чистые screenshots лежат в ignored `artifacts/screenshots/`:
 
-Следующий прогон должен использовать matched HUD DLL и commit resources: нужны финальные 1280×960 и 1920×1080, имя ранга на bar, подтверждение и отмена без исполнения. Предыдущий admin result screenshot неоднозначен из-за обнаруженного внешнего ввода; его нельзя считать доказательством guard.
+- `final-home-30000-1920x1080.png` — последняя подсказка при 30 000, настоящее звание и Hero ›.
+- `final-gate-29999-before-1920x1080.png` — 29 999 без подсказки и пустой строки; имя ранга на bar.
+- `final-confirm-1280x960.png` — отдельное подтверждение 350 + 100 = 450 XP; без оконных кликов.
+- `final-leaders-1024x768.png` — нативный список, иконки и своя позиция.
+- `passthrough-bar-1280x720.png` / `passthrough-toast-1280x720.png` — проход ввода в игру.
 
-После каждой проверки выполнялся CUA reset, новые helper-процессы завершались; чужой старый helper не останавливался. Оконный ввод между агентами координируется.
+Все оконные проверки координируются с владельцем изолированного клиента. После проверки выполняется CUA reset и завершаются только созданные для неё helper-процессы; чужие процессы не меняются.
+
+## Ограничение доставки VPK
+
+Структурная проверка VPK проходит, но его нативное монтирование в изолированном retail client пока не принято: ранние падения и зависания не удалось надёжно отделить от конфликтов запусков и особенностей search paths. Успешная загрузка loose files не доказывает доставку VPK. Ни публикация в Workshop, ни production deployment не выполнялись. Dev search path — стенд проверки, а не утверждённый способ доставки игрокам.
 
 ## DM13
 
-Отдельная совместимость описана в [dm13-hud-compatibility.md](dm13-hud-compatibility.md). В PR включены только компактные patches поверх special Core и Deathmatch. `./tools/check-dm13-patches.ps1` проверяет их на свежих копиях исходников без изменения checkout. Оба apply checks и сборки прошли; нативная DM интеграция отдельно не принята.
+Обычный Core и special DM Core — разные условия. В [dm13-hud-compatibility.md](dm13-hud-compatibility.md) описаны компактные patches, curator guard и ownership уведомлений. `./tools/check-dm13-patches.ps1` проверяет patches на свежих копиях существующего special source без изменения checkout. Оба apply checks и сборки прошли. Нативный DM smoke проверяется отдельно на том же изолированном экземпляре после освобождения ordinary-прогона.
