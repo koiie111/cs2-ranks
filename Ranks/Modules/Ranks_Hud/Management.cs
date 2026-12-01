@@ -84,7 +84,7 @@ public sealed partial class RanksHud
                 {
                     v.Back.Push(() => Remote(current, v, query)); Page(current, v, "detail", "Подробнее", row.Label);
                 }
-            }, ValidIcon(row.Icon), row.Rating)).ToArray();
+            }, ValidIcon(row.Icon), row.Rating, row.Next?["execute"]?.ToString()=="1" || row.Next?["unlink"]?.ToString()=="confirm")).ToArray();
             Page(current, v, "remote", data.Title ?? "Лидеры", data.Description ?? "", rows);
         });
     }
@@ -131,7 +131,7 @@ public sealed partial class RanksHud
                             Page(active, v, "result", ok ? "Статистика сброшена" : "Сохранение не подтверждено", ok ? N(api.InitialPoints) + " XP" : "Проверьте статистику.");
                     })) Page(current, v, "result", "Сброс недоступен", "Данные игрока изменились.");
                 });
-            }), new Row("Отмена", () => Stats(p, v)));
+            }, Confirm:true), new Row("Отмена", () => Stats(p, v)));
     }
     private void Admin(CCSPlayerController p, Viewer v)
     {
@@ -196,6 +196,6 @@ public sealed partial class RanksHud
                     }
                     Page(current, v, "result", "Опыт изменён", target.PlayerName + "  ·  " + N(after) + " XP");
                 });
-            }), new Row("Отмена", () => Target(p, v, subject)));
+            }, Confirm:true), new Row("Отмена", () => Target(p, v, subject)));
     }
 }

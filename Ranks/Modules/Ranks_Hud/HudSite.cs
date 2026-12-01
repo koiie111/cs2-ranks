@@ -24,10 +24,14 @@ internal sealed class SitePage
     public string? Description { get; init; }
     public SiteRow[] Rows { get; init; } = [];
     public int Level { get; init; }
+    public int? Place { get; init; }
+    public int? Population { get; init; }
     [JsonPropertyName("monthly_decay")] public bool MonthlyDecay { get; init; }
     [JsonPropertyName("can_mutate")] public bool CanMutate { get; init; }
     [JsonPropertyName("rank_type")] public string? RankType { get; init; }
 }
+
+internal sealed record SiteError(string? Message);
 
 internal sealed class HudSite(HudConfig config) : IDisposable
 {
@@ -46,6 +50,11 @@ internal sealed class HudSite(HudConfig config) : IDisposable
         using var response = await client.SendAsync(request).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
+            SiteError? details = null;
+            try { details = await response.Content.ReadFromJsonAsync<SiteError>().ConfigureAwait(false); }
+            catch (JsonException) { }
+            if (details?.Message is { Length: >0 and <=240 } message)
+                throw new InvalidOperationException(message);
             if ((int)response.StatusCode == 403) throw new InvalidOperationException("Действие недоступно для этого режима или уровня доступа.");
             throw new HttpRequestException("Сайт недоступен.");
         }

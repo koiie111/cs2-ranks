@@ -40,7 +40,14 @@ public sealed partial class RanksHud
     }
     private void PaintProgress(PanelHandle panel, CCSPlayerController p, Viewer v, string prefix)
     {
-        if (api.Read(p) is not { } stats) return;
+        var stats = api.Read(p);
+        if (panel == menu)
+        {
+            bool eligible = v.Context?.MonthlyDecay == true && stats?.Points >= 30_000;
+            Text(menu, p, v, "decay", eligible ? MonthlyNotice : "");
+            Show(p, v, "RanksDecay", eligible);
+        }
+        if (stats == null) return;
         var rank = Rank(v, stats.Points);
         bool premier = Premier(v);
         string unit = premier ? "" : " XP";
@@ -95,12 +102,13 @@ public sealed partial class RanksHud
             if (Resolve(v) is not { } p) return;
             if (v.Prefs.Progress) ShowBar(p, v);
             if (v.Screen == "home") PaintProgress(menu, p, v, "Hero");
-            else if (v.Screen == "stats") Stats(p, v);
+            else if (v.Screen == "stats") DrawStats(p, v);
         });
     }
     private void Begin(CCSPlayerController p, Viewer v, string screen)
     {
-        v.Version++; v.Screen = screen; v.Page = 0; v.Rows.Clear(); v.Busy = false;
+        v.Version++; v.Screen = screen; v.Page = 0; v.Rows.Clear(); v.Busy = false; v.ConfirmAction=null;
+        Show(p,v,"ranks_commit",false);
         Show(p, v, "RanksHome", screen == "home");
         Show(p, v, "RanksPage", screen != "home");
         Show(p, v, "ranks_admin", screen == "home" && v.Context?.Level >= 4);
@@ -109,7 +117,14 @@ public sealed partial class RanksHud
     {
         Begin(p, v, screen);
         Text(menu, p, v, "title", title); Text(menu, p, v, "description", description);
-        v.Rows.AddRange(rows); DrawRows(p, v);
+        foreach (var row in rows) {
+            if (row.Confirm) {
+                v.ConfirmAction=row.Click;
+                Text(menu,p,v,"commitLabel",row.Text);
+                Show(p,v,"ranks_commit",true);
+            } else v.Rows.Add(row);
+        }
+        DrawRows(p, v);
     }
     private void DrawRows(CCSPlayerController p, Viewer v)
     {
@@ -134,12 +149,10 @@ public sealed partial class RanksHud
         DrawRows(p, v); PaintProgress(menu, p, v, "Hero");
         // The site uses the same mode policy as the monthly job. Never query it on an XP event.
         Show(p, v, "ranks_admin", false);
-        Text(menu, p, v, "decay", v.Context?.MonthlyDecay == true ? MonthlyNotice : "");
         if (!site.Configured) return;
         Request(v, HudSite.Screen("context"), (current, data) =>
         {
             v.Context = data;
-            Text(menu, current, v, "decay", data.MonthlyDecay ? MonthlyNotice : "");
             Show(current, v, "ranks_admin", data.Level >= 4);
             PaintProgress(menu, current, v, "Hero");
         }, quiet: true);
@@ -167,6 +180,17 @@ public sealed partial class RanksHud
     }
     private void Stats(CCSPlayerController p, Viewer v)
     {
+        DrawStats(p,v);
+        if (!site.Configured) return;
+        Request(v,HudSite.Screen("standing"),(current,data)=>{
+            v.Standing=data.Population is int total
+                ? (data.Place is int place ? "Место #"+N(place)+" из "+N(total) : "Вне рейтинга · игроков "+N(total))
+                : "Место в рейтинге";
+            DrawStats(current,v);
+        },quiet:true);
+    }
+    private void DrawStats(CCSPlayerController p, Viewer v)
+    {
         if (api.Read(p) is not { } s) { Page(p, v, "stats", "Моя статистика", "Данные игрока загружаются."); return; }
         var rank = Rank(v, s.Points);
         var rows = new List<Row>{
@@ -176,7 +200,7 @@ public sealed partial class RanksHud
             new("Выстрелы "+N(s.Shots)+"  ·  попадания "+N(s.Hits)),
             new("Раунды  ·  побед "+N(s.Wins)+"  ·  поражений "+N(s.Losses)),
             new("В игре "+N(s.Seconds/3600)+" ч "+s.Seconds/60%60+" мин"),
-            new("Место в рейтинге",()=>{v.Back.Push(()=>Stats(p,v)); Remote(p,v,HudSite.Screen("self"));})
+            new(v.Standing,()=>{v.Back.Push(()=>Stats(p,v)); Remote(p,v,HudSite.Screen("self"));})
         };
         if (hits?.ReadHits(p) is { } detail) rows.Add(new("Попадания и урон", () =>
         {
@@ -185,7 +209,11 @@ public sealed partial class RanksHud
             Page(p, v, "hits", "Попадания и урон", "", names.Zip(detail, (name, num) => new Row(name + "  ·  " + N(num))).ToArray());
         }));
         if (api.ResetEnabled) rows.Add(new("Полный сброс статистики", () => { v.Back.Push(() => Stats(p, v)); ResetPage(p, v); }));
-        Page(p, v, "stats", "Моя статистика", "", rows.ToArray());
+        if (v.Screen=="stats") {
+            v.Rows.Clear(); v.Rows.AddRange(rows);
+            Text(menu,p,v,"description","");
+            DrawRows(p,v);
+        } else Page(p, v, "stats", "Моя статистика", "", rows.ToArray());
     }
     private void Preferences(CCSPlayerController p, Viewer v)
     {

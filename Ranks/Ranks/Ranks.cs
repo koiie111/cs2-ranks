@@ -143,7 +143,7 @@ public partial class Ranks : BasePlugin
     [ConsoleCommand("css_lr_giveexp")]
     public void OnCmdGiveExp(CCSPlayerController? player, CommandInfo info)
     {
-        var target = Utils.GetPlayer(info.GetArg(1));
+        var target = Utils.GetXpCommandTarget(info.GetArg(1));
 
         if (target == null)
         {
@@ -170,7 +170,7 @@ public partial class Ranks : BasePlugin
     [ConsoleCommand("css_lr_takeexp")]
     public void OnCmdTakeExp(CCSPlayerController? player, CommandInfo info)
     {
-        var target = Utils.GetPlayer(info.GetArg(1));
+        var target = Utils.GetXpCommandTarget(info.GetArg(1));
 
         if (target == null)
         {

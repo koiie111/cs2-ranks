@@ -158,7 +158,7 @@ public class Database
                 UPDATE `{table}`
                 SET
                     value = @DefaultValue,
-                    rank = 0,
+                    `rank` = 0,
                     kills = 0,
                     deaths = 0,
                     shoots = 0,

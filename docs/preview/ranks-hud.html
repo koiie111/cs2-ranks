@@ -1554,6 +1554,7 @@
             <option value="offline">Сайт недоступен</option>
             <option value="locked">Сезонная блокировка</option>
             <option value="premier">Premier · Mirage</option>
+            <option value="monthly">Mirage · 30 000 XP</option>
             <option value="dm">Deathmatch №13</option>
           </select></label
         >
@@ -1795,7 +1796,7 @@
         gameMode =
           scenario() === "dm"
             ? "dm"
-            : scenario() === "premier"
+            : ["premier", "monthly"].includes(scenario())
               ? "mirage"
               : "retake";
         const fresh = scenario() === "new";
@@ -1825,7 +1826,7 @@
         players.push(self);
         frozenPlayers = players.map((p) => ({ ...p }));
         if (isPremier(gameMode)) {
-          for (const p of players) p.xp = p.id === me ? 14880 : p.xp * 7;
+          for (const p of players) p.xp = p.id === me ? (scenario() === "monthly" ? 30000 : 14880) : p.xp * 7;
         }
         board = {
           mode: gameMode,
@@ -1958,7 +1959,7 @@
         );
         return (
           hero +
-          (gameMode === "mirage" || gameMode === "dm"
+          ((gameMode === "mirage" || gameMode === "dm") && self.xp >= 30000
             ? '<p class="sub monthly-decay">1-го числа каждого месяца игроки с 30 000 опыта и больше теряют 10% опыта.</p>'
             : "") +
           `<div class="cards">${[

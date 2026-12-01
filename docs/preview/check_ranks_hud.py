@@ -114,8 +114,17 @@ def check(p):
     click("Попадания и урон", False)
     assert set(p.locator(".metric b").all_text_contents()) == {"0"}
     open_menu()
+    scenario("monthly")
+    notice = p.locator(".monthly-decay")
+    expect(notice).to_have_text(re.compile(r"1-го числа каждого месяца.+30\s000 опыта и больше.+10% опыта"))
+    for points in (29999, 30000, 30001, 29999):
+        p.evaluate("(points) => { self.xp = points; render(); }", points)
+        expect(notice).to_have_count(int(points >= 30000))
+    scenario("locked")
+    p.evaluate("() => { self.xp = 40000; render(); }")
+    expect(notice).to_have_count(0)
     scenario("premier")
-    expect(p.locator(".monthly-decay")).to_have_text(re.compile(r"1-го числа каждого месяца.+30\s000 опыта и больше.+10% опыта"))
+    expect(p.locator(".monthly-decay")).to_have_count(0)
     expect(p.locator(".hero .premier")).to_have_attribute(
         "aria-label", re.compile("14.*880")
     )
@@ -164,7 +173,7 @@ def check(p):
     click("Лидеры")
     has("снимок")
     scenario("dm")
-    expect(p.locator(".monthly-decay")).to_have_text(re.compile(r"1-го числа каждого месяца.+30\s000 опыта и больше.+10% опыта"))
+    expect(p.locator(".monthly-decay")).to_have_count(0)
     click("Лидеры")
     expect(p.locator("#mode")).to_have_value("dm")
     scenario("normal")

@@ -77,6 +77,18 @@ public sealed class HudQa : BasePlugin
             var command=JsonSerializer.Deserialize<Command>(text,new JsonSerializerOptions{PropertyNameCaseInsensitive=true})!;
             switch(command.Action)
             {
+                case "routecommit":
+                    for(var route=0;route<Math.Clamp(command.Value,1,2);route++)Route("ranks_commit");
+                    break;
+                case "routecancel": Route("ranks_row0"); break;
+                case "pause":
+                    var owner=core!.GetType().GetField("_ranks",Flags)!.GetValue(core)!;
+                    var enabled=owner.GetType().GetField("RanksEnable",Flags)!.GetValue(owner)!;
+                    enabled.GetType().GetProperty("Value")!.SetValue(enabled,false);
+                    break;
+                case "resolution":
+                    player!.ExecuteClientCommand(command.Value==2?"mat_setvideomode 1920 1080 1":command.Value==1?"mat_setvideomode 1280 960 1":"mat_setvideomode 1024 768 1");
+                    break;
                 case "unthrottle": Server.ExecuteCommand("engine_no_focus_sleep 0; fps_max 120; fps_max_ui 120"); break;
                 case "baseline": StartPerf("baseline"); break;
                 case "promotionperf": StartPerf("closed-promotion"); break;
@@ -85,12 +97,21 @@ public sealed class HudQa : BasePlugin
                     var transport=Field("site");
                     var menu=Field("menu");
                     var isOpen=(bool)menu.GetType().GetMethod("IsOpenFor",new[]{typeof(CCSPlayerController)})!.Invoke(menu,new object[]{player!})!;
+                    var active=((System.Collections.IDictionary)Field("viewers"))[player!.Slot]!;
+                    var visibility=(System.Collections.IDictionary)active.GetType().GetField("Visibility")!.GetValue(active)!;
+                    var context=active.GetType().GetField("Context")!.GetValue(active);
                     File.WriteAllText(Path.Combine(ModuleDirectory,"diagnose.json"),JsonSerializer.Serialize(new {
                         configured=transport.GetType().GetProperty("Configured")!.GetValue(transport),
                         website=config.GetType().GetProperty("Website")!.GetValue(config),
                         serverId=config.GetType().GetProperty("ServerId")!.GetValue(config),
                         environmentPresent=!string.IsNullOrEmpty(Environment.GetEnvironmentVariable((string)config.GetType().GetProperty("ApiKeyEnvironment")!.GetValue(config)!)),
-                        menuOpen=isOpen
+                        menuOpen=isOpen, points=hud!.Read(player!)?.Points, thresholds=hud.Thresholds,
+                        screen=active.GetType().GetField("Screen")!.GetValue(active),
+                        confirmPending=active.GetType().GetField("ConfirmAction")?.GetValue(active)!=null,
+                        decayVisible=visibility.Contains(("RanksDecay","show"))?(bool?)visibility[("RanksDecay","show")]:null,
+                        ordinaryDecayPolicy=context?.GetType().GetProperty("MonthlyDecay")?.GetValue(context),
+                        eventConstructors=Target.GetType().GetMethod("MenuEvent",Flags)!.GetParameters()[0].ParameterType.GetConstructors()
+                            .Select(constructor=>constructor.GetParameters().Select(parameter=>new{parameter.Name,Type=parameter.ParameterType.FullName}).ToArray()).ToArray()
                     }));
                     break;
                 case "open":
@@ -101,7 +122,10 @@ public sealed class HudQa : BasePlugin
                 case "visual": Visual(); break;
                 case "xp": core!.GivePlayerExperience(player!,command.Value); break;
                 case "setxp": core!.SetPlayerExperience(player!,Math.Max(0,command.Value)); break;
-                case "reload": Server.ExecuteCommand("css_lr_reload"); break;
+                case "reload":
+                    var ranks=core!.GetType().GetField("_ranks",Flags)!.GetValue(core)!;
+                    ranks.GetType().GetMethod("OnCmdReloadCfg",Flags)!.Invoke(ranks,new object?[]{null,null});
+                    break;
                 case "adminconfirm": player!.ExecuteClientCommandFromServer("css_lr_giveexp #"+player.UserId+" 100"); break;
                 case "perf": StartPerf(command.Value==1?"home":command.Value==2?"stats":"closed"); break;
                 case "openburst":
@@ -122,6 +146,17 @@ public sealed class HudQa : BasePlugin
         {
             File.WriteAllText(Path.Combine(ModuleDirectory,"error.json"),JsonSerializer.Serialize(new{error=error.ToString()}));
         }
+    }
+    private void Route(string element)
+    {
+        var method=Target.GetType().GetMethod("MenuEvent",Flags)!;
+        var type=method.GetParameters()[0].ParameterType;
+        var value=Activator.CreateInstance(type)!;
+        type.GetProperty("Player")!.SetValue(value,player);
+        var action=type.GetProperty("Action")!;
+        action.SetValue(value,Enum.Parse(action.PropertyType,"Button"));
+        type.GetProperty("ElementId")!.SetValue(value,element);
+        method.Invoke(Target,new[]{value});
     }
     private void Visual()
     {

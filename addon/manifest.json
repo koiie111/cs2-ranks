@@ -1,5 +1,5 @@
 {
-  "revision": "ranks-hud-v1",
+  "revision": "ranks-hud-v1-decay-gate",
   "files": [
     {
       "source": "materials/ranks_hud/competitive1.vtex",
@@ -129,12 +129,14 @@
       "RanksHeroData",
       "HeroFillTrack",
       "HeroFill",
+      "RanksDecay",
       "RanksCards",
       "ranks_stats",
       "ranks_leaders",
       "ranks_prefs",
       "ranks_admin",
       "RanksPage",
+      "ranks_commit",
       "ranks_row0",
       "RowIcon0",
       "ranks_row1",

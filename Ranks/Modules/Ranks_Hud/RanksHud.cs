@@ -19,18 +19,20 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
     private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
     private static string N(long value) => value.ToString("N0", Russian);
     private sealed record Settings(bool Promotion = true, bool Progress = false);
-    private sealed record Row(string Text, Action? Click = null, string? Icon = null, string? Rating = null);
+    private sealed record Row(string Text, Action? Click = null, string? Icon = null, string? Rating = null, bool Confirm = false);
     private sealed class Viewer(CCSPlayerController player)
     {
         public readonly int Slot = player.Slot;
         public readonly ulong Steam = player.SteamID;
         public string Session = Guid.NewGuid().ToString("N");
         public string Screen = "";
+        public string Standing = "Место в рейтинге";
         public Settings Prefs = new();
         public bool PrefsReady, PendingPaint, FounderOpened, Busy, ResetInProgress;
         public SitePage? Context;
         public int Version, Page, ToastVersion;
         public readonly List<Row> Rows = [];
+        public Action? ConfirmAction;
         public readonly Stack<Action> Back = [];
         public readonly Dictionary<(PanelHandle, string), string> Values = [];
         public readonly Dictionary<(PanelHandle, string), string> Variants = [];
@@ -102,7 +104,13 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
             if (e.Userid is { IsValid: true } p && menu.IsOpenFor(p)) menu.Close(p);
             return HookResult.Continue;
         });
-        foreach (var p in Utilities.GetPlayers().Where(p => !p.IsBot && p.IsValid)) OnLoaded(p);
+        // A cold server has no global variables until the first map frame.
+        // Core sends Loaded for ordinary joins. Rehydrate only the pre-existing sessions on reload.
+        if (hotReload) Server.NextFrame(() => {
+            if (!running) return;
+            foreach (var p in Utilities.GetPlayers())
+                if (p.IsValid && !p.IsBot) OnLoaded(p);
+        });
     }
 
     private static PanelHandle Spawn(string name, string root, bool input) =>
@@ -264,6 +272,12 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         if (e.Action != PanelAction.Button || v.Screen.Length == 0) return;
         switch (e.ElementId)
         {
+            case "ranks_commit":
+                if (!v.Busy && v.ConfirmAction is { } confirm) {
+                    v.ConfirmAction = null;
+                    confirm();
+                }
+                return;
             case "ranks_play": case "ranks_x": menu.Close(p); return;
             case "ranks_back":
                 if (v.Back.TryPop(out var previous)) previous(); else menu.Close(p);
