@@ -1464,6 +1464,23 @@
       #awardPreview {left:50%;bottom:16%;transform:translateX(-50%);text-align:center;border:1px solid #535f4c}
       #awardPreview b {display:block;color:var(--lime);font-size:16px}
       #awardChat {left:3%;bottom:17%}
+      .panel[data-screen="awardInfo"] {width:min(662px,92%)}
+      .guide-season {margin-top:13px;padding:13px 15px;border:1px solid #495644;border-radius:8px;background:linear-gradient(110deg,#30392d,#222b28)}
+      .guide-season>div,.guide-rate,.guide-rates h2 {display:flex;align-items:center;gap:8px}
+      .guide-season>div {justify-content:space-between}
+      .guide-season>div>span {color:#cee7a5;font-size:12px}
+      .guide-season dl {display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #475044;padding-top:8px;margin:9px 0 4px}
+      .guide-season dt,.guide-season small {font-size:11px;color:#b5c1b2}
+      .guide-season dd {margin:3px 0 0;font-weight:650;font-size:15px}
+      .guide-columns {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;align-items:start}
+      .guide-rates {padding:10px 12px;border:1px solid #353d3e;border-radius:8px;background:#202628}
+      .panel .guide-rates h2 {font-size:15px;margin-bottom:4px}
+      .guide-rates h2 i {display:grid;place-items:center;width:22px;height:22px;border-radius:5px;font-style:normal;color:var(--lime);background:#39432d}
+      .guide-rate {justify-content:space-between;padding:7px 0;border-bottom:1px solid #343c3d;font-size:13px}
+      .guide-rate b {white-space:nowrap;color:var(--lime)}
+      .guide-rates.loss b,.guide-rates.loss h2 i {color:#efb6a5}
+      .guide-rates.loss h2 i {background:#423431}
+      @media(max-width:580px){.guide-columns{grid-template-columns:1fr}.guide-season>div{flex-wrap:wrap}}
     </style>
   </head>
   <body>
@@ -3278,11 +3295,21 @@
           box(`Причина: ${r.reason}`)
         );
       }
+      function awardGuide() {
+        const card = (name, symbol, rows) =>
+          `<section class="guide-rates ${symbol === "−" ? "loss" : ""}"><h2><i>${symbol}</i>${name}</h2>${rows.map(([label, amount]) =>
+            `<div class="guide-rate"><span>${esc(label)}</span><b>${symbol}${amount} XP</b></div>`).join("")}</section>`;
+        const season = gameMode === "retake"
+          ? `<section class="guide-season"><div><h2>Сезон №7 · Зимний сезон</h2><span>${scenario() === "locked" ? "Подводим итоги" : "Идёт сезон"}</span></div>
+             <dl><div><dt>Начало</dt><dd>16.11.2026 00:00</dd></div><div><dt>Окончание</dt><dd>14.12.2026 00:00</dd></div></dl>
+             <small>${esc(defaultMode.tz)} · Раундов для зачёта: ${defaultMode.participate}</small></section>` : "";
+        return title("Как начисляется опыт") + season +
+          '<div class="guide-columns">' + card("Начисления", "+", [["Убийство",13],["В голову",1],["Помощь",5]]) +
+          card("Списания", "−", [["Смерть",20]]) + '</div>';
+      }
       const views = {
         home: homeView,
-        awardInfo: () => (gameMode === "retake" ? title("Сезон №7 · Зимний сезон", "Идёт сезон") +
-          box("Начало: 16.11.2026 00:00 · Конец: 14.12.2026 00:00 (Europe/Moscow)") : "") +
-          title("Как начисляется опыт") + metrics([["Убийство", "+13 XP"], ["В голову", "+1 XP"], ["Помощь", "+5 XP"], ["Смерть", "−20 XP"]]),
+        awardInfo: awardGuide,
         stats: statsView,
         hits: hitsView,
         ranks: ranksView,

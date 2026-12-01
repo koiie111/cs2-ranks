@@ -156,4 +156,27 @@ Button:hover { brightness:1.18; }
     background-color:#1c2423ec; border:1px solid #535f4c; border-radius:8px; }
 .AwardAmount { horizontal-align:center; color:#d8fa83; font-size:23px; font-weight:bold; }
 .AwardReason { horizontal-align:center; color:#dce1dc; font-size:16px; max-width:505px; white-space:normal; text-align:center; }
-.awardRules .RowText { width:100%; white-space:normal; }
+/* Only the experience guide uses the season card and the paired rate columns. */
+.Guide { visibility:collapse; width:100%; }
+.Window.awardRules { width:936px; }
+.awardRules .Guide { visibility:visible; }
+.GuideSeason { width:100%; padding:16px 20px; margin-top:14px; border-radius:9px;
+    background-color:gradient(linear,0% 50%,100% 50%,from(#30392d),to(#222b28)); border:1px solid #495644; }
+.GuideLine, .GuideColumns, .GuideDates { flow-children:right; width:100%; }
+.GuideSeasonName { width:fill-parent-flow(1); font-size:24px; font-weight:bold; vertical-align:center; white-space:normal; }
+.GuideStatus { vertical-align:center; max-width:32%; color:#cee7a5; font-size:16px; text-align:right; white-space:normal; }
+.GuideDates { margin-top:11px; padding-top:10px; border-top:1px solid #475044; }
+.GuideDate { width:fill-parent-flow(1); }
+.GuideDateValue { margin-top:2px; font-size:21px; font-weight:bold; }
+.GuideMeta { width:100%; font-size:15px; color:#b5c1b2; margin-top:6px; white-space:normal; }
+.GuideColumns { margin-top:14px; }
+.GuideColumn { width:fill-parent-flow(1); padding:14px; background-color:#202628; border:1px solid #353d3e; border-radius:9px; }
+.GuideColumn.split { margin-left:12px; }
+.GuideSymbol { width:29px; height:29px; text-align:center; border-radius:6px; font-size:21px; font-weight:bold; color:#d8fa83; background-color:#39432d; }
+.Loss .GuideSymbol { color:#efb6a5; background-color:#423431; }
+.GuideColumnTitle { vertical-align:center; font-size:21px; font-weight:bold; margin-left:10px; }
+.GuideRule { flow-children:right; width:100%; min-height:40px; padding:6px 0px; border-bottom:1px solid #343c3d; }
+.GuideName { width:fill-parent-flow(1); vertical-align:center; font-size:18px; margin-right:6px; white-space:normal; }
+.GuideValue { vertical-align:center; color:#d8fa83; font-size:19px; font-weight:bold; }
+.Loss .GuideValue { color:#efb6a5; }
+.GuideConditions { width:100%; margin-top:12px; font-size:17px; color:#bdc6c1; white-space:normal; }

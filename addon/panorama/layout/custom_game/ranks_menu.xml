@@ -61,6 +61,80 @@
         <Panel id="RanksPage" class="Content Stack Hide" hittest="false">
           <Label class="Big" text="{s:title}" hittest="false" />
           <Label id="PageDescription" class="Muted Hide" text="{s:description}" hittest="false" />
+          <Panel class="Guide Stack" hittest="false">
+            <Panel class="GuideSeason Stack Hide" hittest="false" id="GuideSeason">
+              <Panel class="GuideLine" hittest="false">
+                <Label class="GuideSeasonName" hittest="false" text="{s:guideSeason}" />
+                <Label class="GuideStatus" hittest="false" text="{s:guideStatus}" />
+              </Panel>
+              <Panel class="GuideDates Hide" hittest="false" id="GuideDates">
+                <Panel class="GuideDate Stack" hittest="false">
+                  <Label class="Small" hittest="false" text="Начало" />
+                  <Label class="GuideDateValue" hittest="false" text="{s:guideStart}" />
+                </Panel>
+                <Panel class="GuideDate Stack" hittest="false">
+                  <Label class="Small" hittest="false" text="Окончание" />
+                  <Label class="GuideDateValue" hittest="false" text="{s:guideEnd}" />
+                </Panel>
+              </Panel>
+              <Label class="GuideMeta Hide" hittest="false" id="GuideMeta" text="{s:guideMeta}" />
+            </Panel>
+            <Panel class="GuideColumns" hittest="false">
+              <Panel class="GuideColumn Stack Hide Gain" hittest="false" id="GuideGain">
+                <Panel class="GuideLine" hittest="false">
+                  <Label class="GuideSymbol" hittest="false" text="+" />
+                  <Label class="GuideColumnTitle" hittest="false" text="Начисления" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideGain0">
+                  <Label class="GuideName" hittest="false" text="{s:GuideGain0Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideGain0Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideGain1">
+                  <Label class="GuideName" hittest="false" text="{s:GuideGain1Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideGain1Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideGain2">
+                  <Label class="GuideName" hittest="false" text="{s:GuideGain2Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideGain2Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideGain3">
+                  <Label class="GuideName" hittest="false" text="{s:GuideGain3Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideGain3Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideGain4">
+                  <Label class="GuideName" hittest="false" text="{s:GuideGain4Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideGain4Value}" />
+                </Panel>
+              </Panel>
+              <Panel class="GuideColumn Stack Hide Loss" hittest="false" id="GuideLoss">
+                <Panel class="GuideLine" hittest="false">
+                  <Label class="GuideSymbol" hittest="false" text="−" />
+                  <Label class="GuideColumnTitle" hittest="false" text="Списания" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideLoss0">
+                  <Label class="GuideName" hittest="false" text="{s:GuideLoss0Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideLoss0Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideLoss1">
+                  <Label class="GuideName" hittest="false" text="{s:GuideLoss1Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideLoss1Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideLoss2">
+                  <Label class="GuideName" hittest="false" text="{s:GuideLoss2Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideLoss2Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideLoss3">
+                  <Label class="GuideName" hittest="false" text="{s:GuideLoss3Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideLoss3Value}" />
+                </Panel>
+                <Panel class="GuideRule Hide" hittest="false" id="GuideLoss4">
+                  <Label class="GuideName" hittest="false" text="{s:GuideLoss4Name}" />
+                  <Label class="GuideValue" hittest="false" text="{s:GuideLoss4Value}" />
+                </Panel>
+              </Panel>
+            </Panel>
+            <Label class="GuideConditions Hide" hittest="false" id="GuideConditions" text="{s:guideConditions}" />
+          </Panel>
           <Panel id="Metrics" class="Stack Hide" hittest="false">
             <Panel id="MetricLine0" class="MetricLine Hide" hittest="false">
               <Panel class="Metric First" hittest="false">

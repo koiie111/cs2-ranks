@@ -66,7 +66,7 @@ def check(p):
         assert (
             abs(frame["width"] / frame["height"] - (4 / 3 if square else 16 / 9)) < 0.01
         )
-        for key in ["Моя статистика", "Лидеры", "Настройки"]:
+        for key in ["Моя статистика", "Лидеры", "Настройки", "Сезон №7 · Начисления XP"]:
             click(key)
             assert p.locator(".content").evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
             back()
@@ -381,6 +381,14 @@ def check(p):
 def check_awards(p):
     p.get_by_role("button", name="Сезон №7 · Начисления XP").click()
     expect(p.locator("#content")).to_contain_text("14.12.2026 00:00")
+    expect(p.get_by_role("heading", name="Начисления")).to_be_visible()
+    expect(p.get_by_role("heading", name="Списания")).to_be_visible()
+    expect(p.locator(".guide-rate").filter(has_text="Убийство")).to_have_text("Убийство+13 XP")
+    expect(p.locator(".guide-rate").filter(has_text="Смерть")).to_have_text("Смерть−20 XP")
+    p.select_option("#scenario", "monthly")
+    p.get_by_role("button", name="Как начисляется опыт").click()
+    expect(p.locator(".guide-season")).to_have_count(0)
+    expect(p.locator(".guide-rates")).to_have_count(2)
     p.locator("#back").click()
     for chat, popup in [(False, False), (True, False), (False, True), (True, True)]:
         p.get_by_role("button", name="Настройки", exact=True).click()

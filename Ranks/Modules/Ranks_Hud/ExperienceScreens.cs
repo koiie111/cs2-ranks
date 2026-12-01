@@ -1,3 +1,4 @@
+using System.Globalization;
 using CounterStrikeSharp.API.Core;
 
 namespace RanksHud;
@@ -9,24 +10,79 @@ public sealed partial class RanksHud
 
     private void AwardInfo(CCSPlayerController p, Viewer v)
     {
-        var rules = feed?.ReadAwardRules().Select(rule => new Row(rule)).ToArray() ?? [];
-        void Draw(PublicSeason? season, bool offline = false)
-        {
-            var details = season?.Status ?? "";
-            if (season?.Start != null || season?.End != null)
-                details += $"\nНачало: {season.Start ?? "уточняется"}   ·   Конец: {season.End ?? "уточняется"} ({season.Zone})";
-            if (season?.Rounds is > 0) details += $"\nДля участия в рейтинге: {season.Rounds} раундов.";
-            if (offline) details += "\nНе удалось обновить сведения о сезоне.";
-            if (feed == null) details += "\nПравила начисления недоступны на этой версии Core.";
-            Page(p, v, "info", season?.Title ?? "Как начисляется опыт", details.Trim(), rules);
+        var gains = new List<(string Name, int Points)>();
+        var losses = new List<(string Name, int Points)>();
+        var notes = new List<string>();
+        foreach (var rule in feed?.ReadAwardRules() ?? []) {
+            // The v1 Core/DM feed supplies fixed rates as "name   ±N XP". Keep all
+            // other rules verbatim, including rank-dependent formulas.
+            var rate = rule.EndsWith(" XP", StringComparison.Ordinal) ? rule.AsSpan(0, rule.Length - 3) : default;
+            int separator = rate.LastIndexOf("   ", StringComparison.Ordinal);
+            if (separator > 0 && int.TryParse(rate[(separator + 3)..],
+                    NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int points)) {
+                (points < 0 ? losses : gains).Add((rule[..separator], points));
+            } else notes.Add(rule);
         }
-        Draw(v.Context?.Season);
+        if (feed == null) notes.Add("Правила начисления недоступны на этой версии Core.");
+
+        Page(p, v, "info", "Как начисляется опыт", "");
+        const int perPage = 5;
+        int pages = Math.Max(1, (Math.Max(gains.Count, losses.Count) + perPage - 1) / perPage);
+        void DrawColumn(string id, List<(string Name, int Points)> rates, int offset)
+        {
+            Show(p, v, id, offset < rates.Count);
+            for (int i = 0; i < perPage; i++) {
+                string row = id + i;
+                Show(p, v, row, offset + i < rates.Count);
+                if (offset + i >= rates.Count) continue;
+                var (name, points) = rates[offset + i];
+                Text(menu, p, v, row + "Name", name);
+                Text(menu, p, v, row + "Value", (points < 0 ? "−" : "+") + N(Math.Abs((long)points)) + " XP");
+            }
+        }
+        void DrawPage(int index)
+        {
+            v.Page = Math.Clamp(index, 0, pages - 1);
+            int offset = v.Page * perPage;
+            DrawColumn("GuideGain", gains, offset);
+            DrawColumn("GuideLoss", losses, offset);
+            Variant(menu, p, v, "GuideLoss", offset < gains.Count && offset < losses.Count ? "split" : "");
+            Show(p, v, "ranks_prev", v.Page > 0);
+            Show(p, v, "ranks_next", v.Page + 1 < pages);
+            Show(p, v, "PageNumber", pages > 1);
+            if (pages > 1) Text(menu, p, v, "pageNumber", $"{v.Page + 1} / {pages}");
+        }
+
+        void DrawSeason(PublicSeason? season, bool offline = false)
+        {
+            Show(p, v, "GuideSeason", season != null);
+            if (season != null) {
+                Text(menu, p, v, "guideSeason", season.Title);
+                Text(menu, p, v, "guideStatus", season.Status);
+                Show(p, v, "GuideDates", season.Start != null || season.End != null);
+                Text(menu, p, v, "guideStart", season.Start ?? "Уточняется");
+                Text(menu, p, v, "guideEnd", season.End ?? "Уточняется");
+                var meta = new List<string>();
+                if (!string.IsNullOrEmpty(season.Zone)) meta.Add(season.Zone);
+                if (season.Rounds is > 0) meta.Add($"Раундов для зачёта: {season.Rounds}");
+                Show(p, v, "GuideMeta", meta.Count > 0);
+                Text(menu, p, v, "guideMeta", string.Join("   ·   ", meta));
+            }
+            var conditions = string.Join("\n", notes);
+            if (offline) conditions = (conditions + "\nНе удалось обновить сведения о сезоне.").Trim();
+            Show(p, v, "GuideConditions", conditions.Length > 0);
+            Text(menu, p, v, "guideConditions", conditions);
+        }
+
+        v.Controls["ranks_prev"] = () => DrawPage(v.Page - 1);
+        v.Controls["ranks_next"] = () => DrawPage(v.Page + 1);
+        DrawPage(0);
+        DrawSeason(v.Context?.Season);
         if (!site.Configured) return;
         Request(v, HudSite.Screen("context"), (_, data) => {
-            var previous = v.Context?.Season;
             v.Context = data;
-            if (data.Season != previous) Draw(data.Season);
-        }, unavailable: () => Draw(v.Context?.Season, offline: true));
+            DrawSeason(data.Season);
+        }, unavailable: () => DrawSeason(v.Context?.Season, offline: true));
     }
 
     private static string AwardReason(string? key, string? weapon) => key switch {
