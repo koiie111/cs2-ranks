@@ -1343,7 +1343,64 @@
         width: 73px;
       }
       .combat .meter {
-        height: 3px;
+        height: 4px;
+      }
+      .rank-progress {
+        text-align: left;
+      }
+      .points {
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #f0f3ed;
+      }
+      .rank-progress .meter {
+        margin: 5px 0;
+      }
+      .remaining {
+        font-size: 12px;
+        line-height: 1.4;
+        color: #c5cec5;
+        font-weight: 450;
+      }
+      .remaining strong {
+        color: var(--lime);
+        font-weight: 650;
+      }
+      .combat {
+        width: min(252px, 44%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 11px;
+      }
+      .combat .rank-art {
+        width: 63px;
+        flex-shrink: 0;
+      }
+      .combat .rank-progress {
+        flex: 1;
+        min-width: 0;
+      }
+      .combat .points {
+        font-size: 13px;
+      }
+      .combat .remaining {
+        font-size: 11px;
+      }
+      @container (max-width:650px) {
+        .combat {
+          width: min(210px, 49%);
+          gap: 5px;
+          padding: 6px;
+        }
+        .combat .rank-art {
+          width: 47px;
+        }
+        .combat .points,
+        .combat .remaining {
+          font-size: 10px;
+        }
       }
       .promotion {
         display: flex;
@@ -1415,8 +1472,10 @@
             <option value="player">Игрок</option>
             <option value="moderator">Модератор BHop</option>
             <option value="root">Администратор</option>
+            <option value="senior">Старший модератор</option>
+            <option value="curator">Куратор</option>
+            <option value="deputy">Зам. основателя</option>
             <option value="founder">Основатель</option>
-            <option value="both">Основатель + админ</option>
           </select></label
         >
         <div class="segments" aria-label="Формат кадра">
@@ -1687,8 +1746,16 @@
         "glow",
         "Ночь",
       ];
-      const roleIs = (r) =>
-        $("#role").value === r || $("#role").value === "both";
+      const projectLevels = {
+        player: 0,
+        moderator: 0,
+        root: 2,
+        senior: 3,
+        curator: 4,
+        deputy: 5,
+        founder: 6,
+      };
+      const accessLevel = () => projectLevels[$("#role").value] ?? 0;
       const scenario = () => $("#scenario").value;
       const modes = [
         { id: "retake", name: "Retake", season: true, web: 12 },
@@ -1722,8 +1789,8 @@
           JSON.parse(localStorage.getItem("4ill.ranks.preview.1") || "{}"),
         );
       } catch {}
-      const root = () => roleIs("root"),
-        founder = () => roleIs("founder");
+      const canManageRanks = () => accessLevel() >= 4,
+        founder = () => accessLevel() === 6;
       function resetPlayers() {
         gameMode =
           scenario() === "dm"
@@ -1822,10 +1889,30 @@
         clearTimeout(noticeTimer);
         noticeTimer = setTimeout(() => (el.hidden = true), 3200);
       }
+      function progressDetails(r, compact = false) {
+        const cap = r.next === undefined;
+        const unit = r.premier ? "" : " XP";
+        const score = cap
+          ? n(r.points) + unit
+          : n(r.points) + " / " + n(r.next) + unit;
+        const target =
+          compact || r.premier
+            ? "До повышения"
+            : "До «" + rankInfo(r.next ?? r.points).label + "»";
+        const remaining = cap
+          ? "Высшее звание"
+          : target +
+            " — ещё <strong>" +
+            n(r.next - r.points) +
+            (r.premier ? "" : " XP") +
+            "</strong>";
+        return `<div class="rank-progress"><div class="points" aria-label="${esc("Сейчас " + n(r.points) + (r.next === undefined ? "" : ", следующий порог " + n(r.next)))}">${score}</div>${xpBar(r.points)}<div class="remaining">${remaining}</div></div>`;
+      }
+
       function combat() {
         const el = $("#combat");
         el.hidden = !prefs.progress || !$("#overlay").hidden;
-        el.innerHTML = `${rankBadge(rankInfo(self.xp))}${xpBar(self.xp)}`;
+        el.innerHTML = `${rankBadge(rankInfo(self.xp))}${progressDetails(rankInfo(self.xp), true)}`;
         $("#weaponSlots").hidden = !$("#overlay").hidden;
         $(".phase").hidden = gameMode !== "dm";
       }
@@ -1865,7 +1952,7 @@
       function homeView() {
         const r = rankInfo(self.xp);
         const hero = btn(
-          `<div class="rank-plate">${rankBadge(r)}</div><div><div class="eyebrow">${r.premier ? "Мой рейтинг" : "Моё звание"}</div><h1>${r.premier ? "Premier" : r.label}</h1>${xpBar(self.xp)}<p>${r.next === undefined ? "Высшее звание" : `До ${r.premier ? n(r.next) : "звания «" + rankInfo(r.next).label + "»"} — <strong>${n(r.next - self.xp)} ${r.premier ? "очков" : "опыта"}</strong>`}</p></div><span class="peek">${ic("caret-right")}</span>`,
+          `<div class="rank-plate">${rankBadge(r)}</div><div><div class="eyebrow">${r.premier ? "Мой рейтинг" : "Моё звание"}</div><h1>${r.premier ? "Premier" : r.label}</h1>${progressDetails(r)}</div><span class="peek">${ic("caret-right")}</span>`,
           () => go("ranks"),
           "hero",
         );
@@ -1880,7 +1967,7 @@
               btn(`${ic(icon)}<span>${s}</span>`, () => go(key), "tile"),
             )
             .join("")}</div>` +
-          (root() || founder()
+          (canManageRanks()
             ? btn(
                 `${ic("shield-check")} Управление ${ic("caret-right")}`,
                 () => go("admin"),
@@ -2011,7 +2098,7 @@
       function admin() {
         return (
           title("Управление") +
-          `<div class="list">${root() ? item("Опыт игроков", "Игроки онлайн", () => go("online"), "users") : ""}${founder() ? item("Управление сезонами", linked ? "Сеанс привязан" : "Привязать сеанс", () => go(linked ? "seasonHome" : "bind"), "calendar") : ""}</div>`
+          `<div class="list">${canManageRanks() ? item("Опыт игроков", "Игроки онлайн", () => go("online"), "users") : ""}${founder() ? item("Управление сезонами", linked ? "Сеанс привязан" : "Привязать сеанс", () => go(linked ? "seasonHome" : "bind"), "calendar") : ""}</div>`
         );
       }
 
@@ -2239,7 +2326,7 @@
           );
         if (bh) {
           links.push(button("Мой прогресс", () => go("bhProgress")));
-          if (founder() || $("#role").value === "moderator")
+          if (canManageRanks() || $("#role").value === "moderator")
             links.push(
               button("Модерация на сайте", () =>
                 web("Модерация BHop", "/admin/bhop"),
@@ -2368,7 +2455,7 @@
             () => {
               if (
                 pending !== op ||
-                !root() ||
+                !canManageRanks() ||
                 !p.online ||
                 p.session !== op.session ||
                 p.xp !== op.before ||
@@ -3245,7 +3332,11 @@
       function render() {
         cancelPrompt();
         if (restricted.has(route.key) && (!founder() || !linked)) return home();
-        if (xpPages.has(route.key) && !root()) return home();
+        if (
+          (xpPages.has(route.key) || route.key === "admin") &&
+          !canManageRanks()
+        )
+          return home();
         actions = [];
         $("#content").innerHTML =
           scenario() === "offline" &&
@@ -3302,7 +3393,7 @@
       $("#content").addEventListener("submit", async (ev) => {
         ev.preventDefault();
         const { key, arg } = route;
-        if (key === "amount" && root()) {
+        if (key === "amount" && canManageRanks()) {
           const p = players.find((v) => v.id === arg.id),
             delta = arg.sign * Number($("#amount").value);
           if (
