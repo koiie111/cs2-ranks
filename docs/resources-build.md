@@ -15,11 +15,11 @@ python tools/test_resources.py
 
 ## Итоговый пакет и контракт
 
-Пакет decay-gate: ignored `artifacts/ranks_hud_decay_gate_dir.vpk`, 464838 байт, SHA256 `C3D5DCBF5918208194570DD08AB1C16366309EA990826556104B1E41E713E4E8`. Revision: `ranks-hud-v1-decay-gate`.
+Сборка по утверждённому макету — `artifacts/ranks_hud_mock_parity_dir.vpk`, 568262 байта. SHA-256 `9954E42CCECA1F921978C8D58C1F9D5949C30EB6E261EF6F69948BB1629C756C`, revision `ranks-hud-v1-mock-layout`.
 
-Все 29 ресурсов скомпилированы; три XML и CSS с 33 свойствами прошли validate.py. Старые panel IDs сохранены. Добавлены `ranks_commit` с `{s:commitLabel}` для отдельного канала подтверждения и `RanksDecay` с начальным `Note Hide` для порога 30 000 XP. Manifest фиксирует состав и IDs.
+Компилятор Valve собрал 34 ресурса, включая пять иконок навигации из HTML. Три XML и CSS прошли проверку Panorama. Манифест фиксирует compiled URI и идентификаторы кнопок. Для расширенного вида лидерборда нужны структурированные поля `board`, `podium` и `entry` из API v1 в [PR сайта](https://github.com/koiie111/4ill.ru/pull/38).
 
-В этой установке CS2 нет vpk.exe. Используется адаптированный существующий локальный packer: VPK v2 с embedded data и стандартной секцией other-MD5. Проверяется точный состав из 29 entries, фактические payload CRC, длина, три MD5 и совпадение со свежими compiled files. Три теста проверяют повреждения пакета и контракт IDs. Исходные PNG нужны для сборки; VPK, compiled files и screenshots игнорируются git.
+Сборщик проверяет точный состав VPK v2, CRC каждого ресурса и MD5 секций. Исходные текстуры входят в репозиторий. Пакет остаётся в локальном каталоге артефактов.
 
 ## Нативный HUD
 

@@ -1508,7 +1508,7 @@
                 <div class="titlemark">
                   <i aria-hidden="true" class="ph ph-stack"></i>
                 </div>
-                <span id="context">Рейтинг игроков</span
+                <span id="context">4ill.ru · Рейтинг игроков</span
                 ><button class="close" id="close" aria-label="Закрыть">
                   ×
                 </button>
@@ -3355,11 +3355,11 @@
           "wider",
           ["board", "audit", "form"].includes(route.key),
         );
-        $("#context").textContent = restricted.has(route.key)
+        $("#context").textContent = "4ill.ru · " + (restricted.has(route.key)
           ? "Сезоны рейтинга"
           : xpPages.has(route.key) || route.key === "admin"
             ? "Управление"
-            : "Рейтинг игроков";
+            : "Рейтинг игроков");
         $("#server").textContent = serverName();
         $("#back").style.visibility = history.length ? "visible" : "hidden";
       }

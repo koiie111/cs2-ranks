@@ -82,7 +82,7 @@ public sealed class HudQa : BasePlugin
                 case "routecommit":
                     for(var route=0;route<Math.Clamp(command.Value,1,2);route++)Route("ranks_commit");
                     break;
-                case "routecancel": Route("ranks_row0"); break;
+                case "routecancel": Route("ranks_cancel"); break;
                 case "pause":
                     var owner=core!.GetType().GetField("_ranks",Flags)!.GetValue(core)!;
                     var enabled=owner.GetType().GetField("RanksEnable",Flags)!.GetValue(owner)!;

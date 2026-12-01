@@ -84,8 +84,13 @@ public sealed partial class RanksHud
                 {
                     v.Back.Push(() => Remote(current, v, query)); Page(current, v, "detail", "Подробнее", row.Label);
                 }
-            }, ValidIcon(row.Icon), row.Rating, row.Next?["execute"]?.ToString()=="1" || row.Next?["unlink"]?.ToString()=="confirm")).ToArray();
+            }, ValidIcon(row.Icon), row.Rating, row.Next?["execute"]?.ToString()=="1" || row.Next?["unlink"]?.ToString()=="confirm", Source:row)).ToArray();
+            if (data.Board is { } board) {
+                DrawBoard(current, v, query, board, rows);
+                return;
+            }
             Page(current, v, "remote", data.Title ?? "Лидеры", data.Description ?? "", rows);
+            if (query["screen"]?.ToString() == "founder") SetSection(current, v, "Сезоны рейтинга");
         });
     }
     private static string ValidIcon(string? icon)
@@ -131,7 +136,9 @@ public sealed partial class RanksHud
                             Page(active, v, "result", ok ? "Статистика сброшена" : "Сохранение не подтверждено", ok ? N(api.InitialPoints) + " XP" : "Проверьте статистику.");
                     })) Page(current, v, "result", "Сброс недоступен", "Данные игрока изменились.");
                 });
-            }, Confirm:true), new Row("Отмена", () => Stats(p, v)));
+            }, Confirm:true), new Row("Отмена", () => {
+                if (v.Back.TryPop(out var previous)) previous(); else Home(p, v);
+            }));
     }
     private void Admin(CCSPlayerController p, Viewer v)
     {
@@ -183,8 +190,8 @@ public sealed partial class RanksHud
         if (Resolve(subject) is not { } t || api.Read(t) is not { } s) { Page(p, v, "gone", "Игрок вышел", ""); return; }
         long after = (long)s.Points + delta;
         if (after < 0 || after > int.MaxValue || delta == 0) { p.PrintToChat(" [Рейтинг] Итог выходит за пределы допустимого опыта."); Target(p, v, subject); return; }
-        Page(p, v, "confirm", t.PlayerName, N(s.Points) + " " + (delta > 0 ? "+" : "−") + " " + N(Math.Abs((long)delta)) + " = " + N(after) + " XP",
-            new Row("Подтвердить изменение", () =>
+        Page(p, v, "confirm", delta > 0 ? "Подтвердить выдачу" : "Подтвердить снятие", t.PlayerName + " · " + subject.Steam,
+            new Row("Подтвердить", () =>
             {
                 v.Busy = true;
                 var q = HudSite.Screen("adjust"); q["target"] = subject.Steam.ToString(); q["expected"] = s.Points; q["delta"] = delta;
@@ -197,5 +204,6 @@ public sealed partial class RanksHud
                     Page(current, v, "result", "Опыт изменён", target.PlayerName + "  ·  " + N(after) + " XP");
                 });
             }, Confirm:true), new Row("Отмена", () => Target(p, v, subject)));
+        Metrics(p, v, ("Сейчас", N(s.Points)), ("Изменение", (delta > 0 ? "+" : "−") + N(Math.Abs((long)delta))), ("Станет", N(after)));
     }
 }

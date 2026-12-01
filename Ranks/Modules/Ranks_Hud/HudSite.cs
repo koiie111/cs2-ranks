@@ -17,9 +17,13 @@ public sealed class HudConfig : BasePluginConfig
     public bool ExternalPromotion { get; set; }
 }
 
-internal sealed record SiteRow(string Label, JsonObject? Next, string? Link, string? Prompt, string? Icon, string? Rating, string? Command, string? Map);
+internal sealed record BoardEntry(string Place, string Name, bool Mine, string? Kd, string? Time, string? Visit);
+internal sealed record PodiumEntry(string Place, string Name);
+internal sealed record BoardPage(string Mode, string Period, int Page, int Pages, int Type, string? Family);
+internal sealed record SiteRow(string Label, JsonObject? Next, string? Link, string? Prompt, string? Icon, string? Rating, string? Command, string? Map, BoardEntry? Entry, PodiumEntry? Podium);
 internal sealed class SitePage
 {
+    public BoardPage? Board { get; init; }
     public string? Title { get; init; }
     public string? Description { get; init; }
     public SiteRow[] Rows { get; init; } = [];

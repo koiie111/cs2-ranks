@@ -1,15 +1,368 @@
 <root>
-  <styles><include src="s2r://panorama/styles/custom_game/ranks_hud.vcss_c" /></styles>
+  <styles>
+    <include src="s2r://panorama/styles/custom_game/ranks_hud.vcss_c" />
+  </styles>
   <Panel class="Outer" hittest="false">
-<Panel id="RanksMenu" class="Window Hide" hittest="false"><Panel id="RanksHeader" class="Header" hittest="false"><Label text="Рейтинг игроков" class="Caption" hittest="false" /><Button id="ranks_x" class="Close"><Label text="×" class="Text" hittest="false" /></Button></Panel><Panel id="RanksHome" class="Hide" hittest="false"><Button id="ranks_ladder" class="Hero"><Panel id="HeroIcon" class="Icon" hittest="false"><Label class="Rating" text="{s:HeroIconRating}" hittest="false" /></Panel><Panel id="RanksHeroData" class="HeroData" hittest="false"><Label class="Big" text="{s:rankName}" hittest="false" /><Label class="Text" text="{s:points}" hittest="false" /><Panel id="HeroFillTrack" class="Track" hittest="false"><Panel id="HeroFill" class="Fill" hittest="false"></Panel></Panel><Label class="Muted" text="{s:remaining}" hittest="false" /></Panel><Label class="HeroChevron" text="›" hittest="false" /></Button><Label id="RanksDecay" class="Note Hide" text="{s:decay}" hittest="false" /><Panel id="RanksCards" class="Cards" hittest="false"><Button id="ranks_stats" class="Card"><Label text="Моя статистика" class="Text" hittest="false" /></Button><Button id="ranks_leaders" class="Card"><Label text="Лидеры" class="Text" hittest="false" /></Button><Button id="ranks_prefs" class="Card"><Label text="Настройки" class="Text" hittest="false" /></Button></Panel><Button id="ranks_admin" class="Row Hide"><Label text="Управление" class="Text" hittest="false" /></Button></Panel><Panel id="RanksPage" class="Hide Stack" hittest="false"><Label class="Big" text="{s:title}" hittest="false" /><Label class="Muted" text="{s:description}" hittest="false" /><Button id="ranks_commit" class="Row Hide"><Label class="RowText" text="{s:commitLabel}" hittest="false" /></Button><Button id="ranks_row0" class="Row Hide"><Label class="RowText" text="{s:row0}" hittest="false" /><Panel id="RowIcon0" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon0Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row1" class="Row Hide"><Label class="RowText" text="{s:row1}" hittest="false" /><Panel id="RowIcon1" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon1Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row2" class="Row Hide"><Label class="RowText" text="{s:row2}" hittest="false" /><Panel id="RowIcon2" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon2Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row3" class="Row Hide"><Label class="RowText" text="{s:row3}" hittest="false" /><Panel id="RowIcon3" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon3Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row4" class="Row Hide"><Label class="RowText" text="{s:row4}" hittest="false" /><Panel id="RowIcon4" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon4Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row5" class="Row Hide"><Label class="RowText" text="{s:row5}" hittest="false" /><Panel id="RowIcon5" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon5Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row6" class="Row Hide"><Label class="RowText" text="{s:row6}" hittest="false" /><Panel id="RowIcon6" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon6Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row7" class="Row Hide"><Label class="RowText" text="{s:row7}" hittest="false" /><Panel id="RowIcon7" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon7Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row8" class="Row Hide"><Label class="RowText" text="{s:row8}" hittest="false" /><Panel id="RowIcon8" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon8Rating}" hittest="false" /></Panel></Button>
-<Button id="ranks_row9" class="Row Hide"><Label class="RowText" text="{s:row9}" hittest="false" /><Panel id="RowIcon9" class="Icon" hittest="false"><Label class="Rating" text="{s:RowIcon9Rating}" hittest="false" /></Panel></Button></Panel><Panel id="RanksFooter" class="Footer" hittest="false"><Button id="ranks_back" class="Back"><Label text="Назад" class="Text" hittest="false" /></Button><Button id="ranks_prev" class="Prev Hide"><Label text="‹" class="Text" hittest="false" /></Button><Button id="ranks_next" class="Next Hide"><Label text="›" class="Text" hittest="false" /></Button><Button id="ranks_play" class="Play"><Label text="В игру" class="Dark" hittest="false" /></Button></Panel></Panel>
+    <Panel id="RanksMenu" class="Veil Hide" hittest="false">
+      <Panel id="RanksWindow" class="Window" hittest="false">
+        <Panel id="RanksHeader" class="Header" hittest="false">
+          <Panel class="TitleMark" hittest="false">
+            <Panel class="Glyph nav-stack" hittest="false" />
+          </Panel>
+          <Label class="Caption" text="{s:section}" hittest="false" />
+          <Button id="ranks_x" class="Close">
+            <Label class="Text" text="×" hittest="false" />
+          </Button>
+        </Panel>
+        <Panel id="RanksHome" class="Content Stack Hide" hittest="false">
+          <Button id="ranks_ladder" class="Hero">
+            <Panel id="HeroIcon" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:HeroIconRating}" hittest="false" />
+            </Panel>
+            <Panel id="RanksHeroData" class="HeroData Stack" hittest="false">
+              <Label class="Eyebrow" text="{s:eyebrow}" hittest="false" />
+              <Label class="RankTitle" text="{s:rankName}" hittest="false" />
+              <Label class="Points" text="{s:points}" hittest="false" />
+              <Panel id="HeroFillTrack" class="Track" hittest="false">
+                <Panel id="HeroFill" class="Fill" hittest="false" />
+              </Panel>
+              <Panel class="RemainingLine" hittest="false">
+                <Label class="Remaining" text="{s:remaining}" hittest="false" />
+                <Label class="XpLeft" text="{s:xpLeft}" hittest="false" />
+              </Panel>
+            </Panel>
+            <Label class="HeroChevron" text="›" hittest="false" />
+          </Button>
+          <Label id="RanksDecay" class="Note Hide" text="{s:decay}" hittest="false" />
+          <Panel id="RanksCards" class="Cards" hittest="false">
+            <Button id="ranks_stats" class="Card First">
+              <Panel class="Glyph nav-stats" hittest="false" />
+              <Label class="CardText" text="Моя статистика" hittest="false" />
+            </Button>
+            <Button id="ranks_leaders" class="Card">
+              <Panel class="Glyph nav-leaders" hittest="false" />
+              <Label class="CardText" text="Лидеры" hittest="false" />
+            </Button>
+            <Button id="ranks_prefs" class="Card">
+              <Panel class="Glyph nav-prefs" hittest="false" />
+              <Label class="CardText" text="Настройки" hittest="false" />
+            </Button>
+          </Panel>
+          <Button id="ranks_admin" class="AdminEntry Hide">
+            <Panel class="Glyph nav-admin" hittest="false" />
+            <Label class="AdminLabel" text="Управление" hittest="false" />
+            <Label class="EndChevron" text="›" hittest="false" />
+          </Button>
+        </Panel>
+        <Panel id="RanksPage" class="Content Stack Hide" hittest="false">
+          <Label class="Big" text="{s:title}" hittest="false" />
+          <Label id="PageDescription" class="Muted Hide" text="{s:description}" hittest="false" />
+          <Panel id="Metrics" class="Stack Hide" hittest="false">
+            <Panel id="MetricLine0" class="MetricLine Hide" hittest="false">
+              <Panel class="Metric First" hittest="false">
+                <Label class="Small" text="{s:metricKey0}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue0}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey1}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue1}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey2}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue2}" hittest="false" />
+              </Panel>
+            </Panel>
+            <Panel id="MetricLine1" class="MetricLine Hide" hittest="false">
+              <Panel class="Metric First" hittest="false">
+                <Label class="Small" text="{s:metricKey3}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue3}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey4}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue4}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey5}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue5}" hittest="false" />
+              </Panel>
+            </Panel>
+            <Panel id="MetricLine2" class="MetricLine Hide" hittest="false">
+              <Panel class="Metric First" hittest="false">
+                <Label class="Small" text="{s:metricKey6}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue6}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey7}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue7}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey8}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue8}" hittest="false" />
+              </Panel>
+            </Panel>
+            <Panel id="MetricLine3" class="MetricLine Hide" hittest="false">
+              <Panel class="Metric First" hittest="false">
+                <Label class="Small" text="{s:metricKey9}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue9}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey10}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue10}" hittest="false" />
+              </Panel>
+              <Panel class="Metric" hittest="false">
+                <Label class="Small" text="{s:metricKey11}" hittest="false" />
+                <Label class="MetricValue" text="{s:metricValue11}" hittest="false" />
+              </Panel>
+            </Panel>
+          </Panel>
+          <Panel id="BoardTop" class="Stack Hide" hittest="false">
+            <Panel class="Cards" hittest="false">
+              <Button id="board_mode" class="Filter First">
+                <Label class="Text" text="{s:filtermode}" hittest="false" />
+                <Label class="EndChevron" text="⌄" hittest="false" />
+              </Button>
+              <Button id="board_period" class="Filter">
+                <Label class="Text" text="{s:filterperiod}" hittest="false" />
+                <Label class="EndChevron" text="⌄" hittest="false" />
+              </Button>
+              <Button id="board_tools" class="Filter">
+                <Label class="Text" text="{s:filtertools}" hittest="false" />
+                <Label class="EndChevron" text="⌄" hittest="false" />
+              </Button>
+            </Panel>
+            <Panel class="Cards" hittest="false">
+              <Button id="board_pod0" class="Pod Hide First Gold">
+                <Label class="Small" text="{s:podPlace0}" hittest="false" />
+                <Label class="PodName" text="{s:podName0}" hittest="false" />
+                <Panel id="PodIcon0" class="Icon" hittest="false">
+                  <Label class="Rating" text="{s:PodIcon0Rating}" hittest="false" />
+                </Panel>
+              </Button>
+              <Button id="board_pod1" class="Pod Hide">
+                <Label class="Small" text="{s:podPlace1}" hittest="false" />
+                <Label class="PodName" text="{s:podName1}" hittest="false" />
+                <Panel id="PodIcon1" class="Icon" hittest="false">
+                  <Label class="Rating" text="{s:PodIcon1Rating}" hittest="false" />
+                </Panel>
+              </Button>
+              <Button id="board_pod2" class="Pod Hide">
+                <Label class="Small" text="{s:podPlace2}" hittest="false" />
+                <Label class="PodName" text="{s:podName2}" hittest="false" />
+                <Panel id="PodIcon2" class="Icon" hittest="false">
+                  <Label class="Rating" text="{s:PodIcon2Rating}" hittest="false" />
+                </Panel>
+              </Button>
+            </Panel>
+            <Panel class="Columns" hittest="false">
+              <Label class="Small Place" text="{s:col0}" hittest="false" />
+              <Label class="Small Player" text="{s:col1}" hittest="false" />
+              <Label class="Small Badge" text="{s:col2}" hittest="false" />
+              <Label class="Small Kd" text="{s:col3}" hittest="false" />
+              <Label class="Small Time" text="{s:col4}" hittest="false" />
+              <Label class="Small Visit" text="{s:col5}" hittest="false" />
+            </Panel>
+          </Panel>
+          <Button id="ranks_row0" class="Row Hide">
+            <Label class="RowText" text="{s:row0}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place0}" hittest="false" />
+              <Label class="Player CellText" text="{s:name0}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge0}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd0}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time0}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit0}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon0" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon0Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row1" class="Row Hide">
+            <Label class="RowText" text="{s:row1}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place1}" hittest="false" />
+              <Label class="Player CellText" text="{s:name1}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge1}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd1}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time1}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit1}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon1" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon1Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row2" class="Row Hide">
+            <Label class="RowText" text="{s:row2}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place2}" hittest="false" />
+              <Label class="Player CellText" text="{s:name2}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge2}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd2}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time2}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit2}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon2" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon2Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row3" class="Row Hide">
+            <Label class="RowText" text="{s:row3}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place3}" hittest="false" />
+              <Label class="Player CellText" text="{s:name3}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge3}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd3}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time3}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit3}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon3" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon3Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row4" class="Row Hide">
+            <Label class="RowText" text="{s:row4}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place4}" hittest="false" />
+              <Label class="Player CellText" text="{s:name4}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge4}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd4}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time4}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit4}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon4" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon4Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row5" class="Row Hide">
+            <Label class="RowText" text="{s:row5}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place5}" hittest="false" />
+              <Label class="Player CellText" text="{s:name5}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge5}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd5}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time5}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit5}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon5" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon5Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row6" class="Row Hide">
+            <Label class="RowText" text="{s:row6}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place6}" hittest="false" />
+              <Label class="Player CellText" text="{s:name6}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge6}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd6}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time6}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit6}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon6" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon6Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row7" class="Row Hide">
+            <Label class="RowText" text="{s:row7}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place7}" hittest="false" />
+              <Label class="Player CellText" text="{s:name7}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge7}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd7}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time7}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit7}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon7" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon7Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row8" class="Row Hide">
+            <Label class="RowText" text="{s:row8}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place8}" hittest="false" />
+              <Label class="Player CellText" text="{s:name8}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge8}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd8}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time8}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit8}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon8" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon8Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="ranks_row9" class="Row Hide">
+            <Label class="RowText" text="{s:row9}" hittest="false" />
+            <Panel class="Columns BoardCells" hittest="false">
+              <Label class="Place CellText" text="{s:place9}" hittest="false" />
+              <Label class="Player CellText" text="{s:name9}" hittest="false" />
+              <Label class="Badge CellText" text="{s:Badge9}" hittest="false" />
+              <Label class="Kd CellText" text="{s:Kd9}" hittest="false" />
+              <Label class="Time CellText" text="{s:Time9}" hittest="false" />
+              <Label class="Visit CellText" text="{s:Visit9}" hittest="false" />
+            </Panel>
+            <Panel id="RowIcon9" class="Icon" hittest="false">
+              <Label class="Rating" text="{s:RowIcon9Rating}" hittest="false" />
+            </Panel>
+            <Panel class="Switch" hittest="false">
+              <Panel class="Knob" hittest="false" />
+            </Panel>
+          </Button>
+          <Button id="board_self" class="Own Hide">
+            <Label class="Text" text="{s:own}" hittest="false" />
+          </Button>
+          <Panel class="Actions" hittest="false">
+            <Button id="ranks_cancel" class="Secondary Hide">
+              <Label class="Text" text="Отмена" hittest="false" />
+            </Button>
+            <Button id="ranks_commit" class="Primary Hide">
+              <Label class="Dark" text="{s:commitLabel}" hittest="false" />
+            </Button>
+          </Panel>
+        </Panel>
+        <Panel id="RanksFooter" class="Footer" hittest="false">
+          <Button id="ranks_back" class="Back Hide">
+            <Label class="Text" text="←  Назад" hittest="false" />
+          </Button>
+          <Panel class="Pager" hittest="false">
+            <Button id="ranks_prev" class="PageButton Hide">
+              <Label class="Text" text="‹" hittest="false" />
+            </Button>
+            <Label id="PageNumber" class="Small Hide" text="{s:pageNumber}" hittest="false" />
+            <Button id="ranks_next" class="PageButton Hide">
+              <Label class="Text" text="›" hittest="false" />
+            </Button>
+          </Panel>
+          <Label class="ServerName" text="{s:serverName}" hittest="false" />
+          <Button id="ranks_play" class="Play">
+            <Label class="Dark" text="В игру  ↗" hittest="false" />
+          </Button>
+        </Panel>
+      </Panel>
+    </Panel>
   </Panel>
 </root>

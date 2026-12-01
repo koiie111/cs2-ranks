@@ -1,6 +1,26 @@
 {
-  "revision": "ranks-hud-v1-decay-gate",
+  "revision": "ranks-hud-v1-mock-layout",
   "files": [
+    {
+      "source": "materials/ranks_hud/nav_admin.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_admin.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_prefs.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_prefs.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_leaders.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_leaders.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_stats.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_stats.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_stack.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_stack.vtex_c"
+    },
     {
       "source": "materials/ranks_hud/competitive1.vtex",
       "compiled_uri": "materials/ranks_hud/competitive1.vtex_c"
@@ -121,6 +141,7 @@
   "layout_ids": {
     "ranks_menu": [
       "RanksMenu",
+      "RanksWindow",
       "RanksHeader",
       "ranks_x",
       "RanksHome",
@@ -136,7 +157,22 @@
       "ranks_prefs",
       "ranks_admin",
       "RanksPage",
-      "ranks_commit",
+      "PageDescription",
+      "Metrics",
+      "MetricLine0",
+      "MetricLine1",
+      "MetricLine2",
+      "MetricLine3",
+      "BoardTop",
+      "board_mode",
+      "board_period",
+      "board_tools",
+      "board_pod0",
+      "PodIcon0",
+      "board_pod1",
+      "PodIcon1",
+      "board_pod2",
+      "PodIcon2",
       "ranks_row0",
       "RowIcon0",
       "ranks_row1",
@@ -157,9 +193,13 @@
       "RowIcon8",
       "ranks_row9",
       "RowIcon9",
+      "board_self",
+      "ranks_cancel",
+      "ranks_commit",
       "RanksFooter",
       "ranks_back",
       "ranks_prev",
+      "PageNumber",
       "ranks_next",
       "ranks_play"
     ],

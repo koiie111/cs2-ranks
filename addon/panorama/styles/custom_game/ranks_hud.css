@@ -1,24 +1,102 @@
-.Outer { width:100%; height:100%; z-index:99999; }
-.Hide { visibility:collapse; } .Hide.show { visibility:visible; }
-.Window,.Progress,.Promotion { background-color:#191e20f9; border:1px solid #536059; border-radius:9px; }
-.Window { align:center center; width:654px; padding:16px 21px; flow-children:down; }
-.Header,.Footer { width:100%; height:40px; }
-.Header {border-bottom:1px solid #374241;} .Footer {border-top:1px solid #374241;margin-top:8px;}
-.Text,.Big,.Muted,.Caption,.Dark,.Note,.Accent,.RowText,.Rating {font-family:Arial; color:#f1f3ed; font-size:17px; vertical-align:center;text-overflow:ellipsis;}
-.Big {font-size:26px;font-weight:bold;} .Muted,.Note {font-size:17px;color:#c2cbbf;white-space:normal;}
-.Accent {color:#d5f780;} .Caption {font-weight:bold;} .Note {width:100%;margin-top:5px;}
-.Cards,.Hero,.Progress,.Promotion {flow-children:right;} .Stack,.HeroData,#RanksHome {flow-children:down;} #RanksHome,#RanksPage,.Cards {width:100%;}
-.Hero {width:100%;margin-top:10px;padding:14px;background-color:#30392e;border:1px solid #4f594b;border-radius:7px;}
-.HeroData {width:414px;vertical-align:center;} .Icon {width:82px;height:34px;background-size:100% 100%;background-position:center;background-repeat:no-repeat;vertical-align:center;}
-#HeroIcon {width:125px;height:60px;margin-right:15px;} .Rating {align:center center;font-size:16px;font-weight:bold;font-style:italic;margin-left:9px;}
-.Track {height:4px;width:100%;background-color:#52604c;margin:5px 0;} .Fill {width:100%;height:100%;background-color:#d5f780;}
-.Card,.Row,.Back,.Prev,.Next,.Close,.Play {background-color:#272e30;border:1px solid #414a49;border-radius:5px;}
-.Card {width:194px;height:51px;margin:9px 6px 0px 0px;padding:7px 10px;} .Row {width:100%;height:32px;margin-top:3px;padding:0px 8px;} .RowText {width:495px;} .Row .Icon {horizontal-align:right;height:26px;}
-.Back,.Prev,.Next,.Close,.Play {vertical-align:center;padding:3px 12px;} .Close,.Play {horizontal-align:right;} .Prev {margin-left:215px;} .Next {margin-left:270px;}
-.Play {background-color:#d5f780;} .Dark {color:#203014;}
-.Progress {align:right bottom;margin-right:3.5%;margin-bottom:37%;padding:8px 10px;} #ProgressText {width:210px;margin-left:9px;}
-.Promotion {align:center top;margin-top:12%;padding:9px 14px;} #PromotionText {margin-left:12px;}
-Button:hover {brightness:1.28;}
+.Outer, .Veil { width:100%; height:100%; }
+.Outer { z-index:99999; }
+.Veil { background-color:#10171bbb; }
+.Hide { visibility:collapse; }
+.Hide.show { visibility:visible; }
+.Window {
+    width:840px; align:center center; flow-children:down;
+    background-color:#191e20; border:1px solid #4b5356; border-radius:16px;
+    box-shadow:#080c1070 0px 10px 32px 0px;
+}
+.Window.wide { width:1046px; }
+Label { font-family:Arial; color:#f1f3ed; font-size:19px; text-overflow:ellipsis; white-space:nowrap; }
+.Header, .Footer { width:100%; height:74px; padding:0px 29px; }
+.Header { border-bottom:1px solid #333a3e; }
+.Footer { background-color:#171c1e; border-top:1px solid #343b3e; }
+.Caption { vertical-align:center; margin-left:50px; font-size:20px; font-weight:bold; }
+.TitleMark { width:37px; height:37px; vertical-align:center; border-radius:8px; background-color:#343e2c; }
+.Glyph { width:32px; height:32px; background-size:100% 100%; background-repeat:no-repeat; background-position:center; }
+.TitleMark .Glyph { width:25px; height:25px; align:center center; }
+.Close, .Play { align:right center; }
+.Close, .Back, .PageButton, .Secondary, .Filter { border-radius:7px; background-color:#242b2d; border:1px solid #394245; }
+.Close { width:38px; height:38px; }
+.Close Label, .PageButton Label { align:center center; font-size:23px; }
+.Content { width:100%; padding:28px; }
+.Stack, .Card, .Pod, .Metric { flow-children:down; }
+.Cards, .Columns, .MetricLine, .Actions, .Pager { width:100%; flow-children:right; }
+.Hero {
+    width:100%; flow-children:right; min-height:228px; padding:27px 48px 27px 29px;
+    background-color:gradient(linear,0% 50%,100% 50%,from(#303830),to(#242b29));
+    border:1px solid #4b5548; border-radius:10px;
+}
+.HeroData { width:fill-parent-flow(1); vertical-align:center; }
+.Eyebrow { font-size:15px; letter-spacing:2px; color:#b5c3a9; font-weight:bold; }
+.RankTitle { width:100%; margin:8px 0px 13px 0px; font-size:42px; font-weight:bold; text-overflow:shrink; }
+.Points, .MetricValue, .PodName, .CardText, .Dark, .ProgressRank { font-weight:bold; }
+.Points { font-size:20px; } .Remaining { width:100%; font-size:17px; color:#d5e0c8; white-space:normal; }
+.Track { height:6px; width:100%; background-color:#484f46; margin:6px 0px; border-radius:3px; }
+.Fill { width:100%; height:100%; background-color:#d8fa83; }
+.Icon { width:91px; height:37px; background-size:100% 100%; background-position:center; background-repeat:no-repeat; vertical-align:center; }
+#HeroIcon { width:162px; height:64px; margin-right:40px; }
+.Rating { align:center center; font-size:17px; font-weight:bold; font-style:italic; margin-left:8px; }
+#HeroIcon .Rating { font-size:30px; }
+.HeroChevron { ignore-parent-flow:true; align:right top; margin-right:2px; color:#b7c1af; font-size:26px; }
+.Note, .Muted { width:100%; margin-top:9px; color:#aeb9b5; font-size:18px; white-space:normal; }
+.Card, .AdminEntry, .Metric, .Pod, .Own { border-radius:9px; border:1px solid #3b4345; background-color:#242b2d; }
+.Card, .Pod, .Filter, .Metric { width:fill-parent-flow(1); margin-left:12px; }
+.First { margin-left:0px; }
+.Card { height:111px; margin-top:16px; padding:15px 17px; }
+.CardText { margin-top:15px; font-size:19px; }
+.AdminEntry, .Own { width:100%; height:48px; margin-top:12px; padding:0px 16px; }
+.AdminEntry .Glyph { width:23px; height:23px; vertical-align:center; }
+.AdminLabel { margin-left:34px; vertical-align:center; }
+.EndChevron { align:right center; color:#bac3b7; font-size:22px; }
+.Big { width:100%; font-size:32px; font-weight:bold; }
+.Small,.ServerName { font-size:16px; color:#aeb9b5; }
+.MetricLine { margin-top:10px; }
+.Metric { padding:12px 14px; }
+.MetricValue { font-size:23px; margin-top:3px; }
+.Row { width:100%; min-height:44px; margin-top:6px; padding:7px 12px; background-color:#232a2c; border:1px solid #354042; border-radius:6px; }
+.RowText { width:87%; vertical-align:center; }
+.Row .Icon { align:right center; height:30px; }
+.Actions { margin-top:9px; }
+.Actions Button, .Back, .Play { padding:8px 17px; vertical-align:center; }
+.Primary, .Play { background-color:#d8fa83; border-radius:8px; }
+.Primary { margin-left:9px; }
+.Dark { color:#1b2415; }
+.Pager { width:fit-children; align:center center; }
+.PageButton { width:36px; height:34px; }
+.Pager .Small { margin:0px 10px; vertical-align:center; }
+.ServerName { align:right center; margin-right:130px; max-width:192px; }
+.Filter { height:45px; margin-top:12px; padding:0px 13px; }
+.Filter .Text { vertical-align:center; width:90%; }
+.Pod { height:78px; padding:9px 13px; margin-top:12px; }
+.Gold, .Own { background-color:#343b2e; border-color:#616d4c; }
+.PodName { width:64%; margin-top:4px; font-size:19px; }
+.Pod .Icon { ignore-parent-flow:true; align:right center; width:76px; }
+.Columns { margin-top:8px; padding:0px 10px; }
+.Place { width:6%; } .Player { width:34%; } .Badge { width:20%; } .Kd { width:10%; } .Time { width:13%; } .Visit { width:17%; }
+.BoardCells,.Switch { visibility:collapse; }
+.boardRow, .ownBoardRow { height:37px; min-height:37px; margin:0px; padding:0px; border:0px solid #00000000; border-bottom:1px solid #343b3e; border-radius:0px; background-color:#191e20; }
+.boardRow .RowText, .ownBoardRow .RowText { visibility:collapse; }
+.boardRow .Columns, .ownBoardRow .Columns { visibility:visible; margin:0px; vertical-align:center; }
+.boardRow .Icon, .ownBoardRow .Icon { horizontal-align:left; margin-left:40%; width:88px; }
+.CellText { font-size:17px; }
+.ownBoardRow { background-color:#343e2c; }
+.switchOn .Switch, .switchOff .Switch { visibility:visible; align:right center; width:47px; height:26px; padding:4px; border-radius:14px; background-color:#576064; }
+.switchOn .Switch { background-color:#809c4e; }
+.Knob { height:18px; width:18px; border-radius:9px; background-color:#f1f3ed; } .switchOn .Knob { horizontal-align:right; }
+.Progress,.Promotion { flow-children:right; padding:12px 15px; background-color:#1c2423f7; border:1px solid #677353; border-radius:9px; }
+.Progress { align:right bottom; margin-right:3.5%; margin-bottom:37%; } #ProgressText { width:225px; margin-left:12px; }
+.ProgressRank { font-size:16px; } .Progress .Muted { font-size:15px; margin:0px; }
+.Promotion { align:center top; margin-top:12%; } #PromotionText { margin-left:14px; vertical-align:center; }
+.Accent { color:#d8fa83; font-size:16px; }
+Button:hover { brightness:1.18; }
+.nav-stack { background-image:url("s2r://materials/ranks_hud/nav_stack.vtex"); }
+.nav-stats { background-image:url("s2r://materials/ranks_hud/nav_stats.vtex"); }
+.nav-leaders { background-image:url("s2r://materials/ranks_hud/nav_leaders.vtex"); }
+.nav-prefs { background-image:url("s2r://materials/ranks_hud/nav_prefs.vtex"); }
+.nav-admin { background-image:url("s2r://materials/ranks_hud/nav_admin.vtex"); }
 .step-0 {clip:rect(0%,0%,100%,0%);}
 .step-1 {clip:rect(0%,5%,100%,0%);}
 .step-2 {clip:rect(0%,10%,100%,0%);}
@@ -66,7 +144,8 @@ Button:hover {brightness:1.28;}
 .premier25 {background-image:url("s2r://materials/ranks_hud/premier25.vtex");}
 .premier30 {background-image:url("s2r://materials/ranks_hud/premier30.vtex");}
 
-.HeroChevron {ignore-parent-flow:true;align:right center;margin-right:16px;font-size:32px;color:#c2cbbf;}
-.ProgressRank {font-size:16px;font-weight:bold;width:210px;text-overflow:ellipsis;}
 
-.HeroData .Muted,#ProgressText .Muted {width:100%;}
+#BoardTop, #Metrics { width:100%; }
+.RemainingLine { width:100%; flow-children:right; }
+.RemainingLine .Remaining { width:fit-children; max-width:80%; white-space:nowrap; }
+.XpLeft { font-size:17px; color:#d8fa83; font-weight:bold; margin-left:5px; }

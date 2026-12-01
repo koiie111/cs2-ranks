@@ -52,7 +52,16 @@ public sealed partial class RanksHud
         bool premier = Premier(v);
         string unit = premier ? "" : " XP";
         Text(panel, p, v, "points", N(stats.Points) + (rank.Next is { } next ? " / " + N(next) : "") + unit);
-        Text(panel, p, v, "remaining", rank.Next is { } target ? "До повышения — ещё " + N(target - stats.Points) + unit : "Высшее звание");
+        string until = "До повышения";
+        if (panel == menu) {
+            Text(menu, p, v, "eyebrow", premier ? "МОЙ РЕЙТИНГ" : "МОЁ ЗВАНИЕ");
+            if (!premier && rank.Next is int nextThreshold) until = "До «" + Rank(v, nextThreshold).Name + "»";
+        }
+        string left = rank.Next is int target ? N(target - stats.Points) + unit : "";
+        string remaining = rank.Next == null ? "Высшее звание" : until + " — ещё";
+        if (panel == menu) Text(menu, p, v, "xpLeft", left);
+        else if (left.Length != 0) remaining += " " + left;
+        Text(panel, p, v, "remaining", remaining);
         Text(panel, p, v, "rankName", rank.Name);
         Text(panel, p, v, prefix + "IconRating", premier ? N(stats.Points) : rank.Icon.Length == 0 ? "◇" : "");
         Variant(panel, p, v, prefix + "Icon", rank.Icon);
@@ -61,6 +70,7 @@ public sealed partial class RanksHud
     }
     private void ShowBar(CCSPlayerController p, Viewer v)
     {
+        if (v.Screen.Length != 0) return;
         if (!bar.IsOpenFor(p)) { bar.Open(p); Forget(v, bar); }
         if (bar.IsOpenFor(p)) PaintProgress(bar, p, v, "Progress");
     }
@@ -69,7 +79,7 @@ public sealed partial class RanksHud
         // Core emits synchronously for its active player. Disconnect removes the slot.
         // Reading the native SteamID here allocates even when the update is invisible.
         if (!viewers.TryGetValue(p.Slot, out var v)) return;
-        if (now > old && !v.ResetInProgress && v.PrefsReady && v.Prefs.Promotion && !Config.ExternalPromotion &&
+        if (now > old && v.Screen.Length == 0 && !v.ResetInProgress && v.PrefsReady && v.Prefs.Promotion && !Config.ExternalPromotion &&
             RankIndex(v, old) < RankIndex(v, now) && p.SteamID == v.Steam) Promote(p, v, now);
         ScheduleProgress(v);
     }
@@ -89,7 +99,7 @@ public sealed partial class RanksHud
     }
     private void ScheduleProgress(Viewer v)
     {
-        if (v.PendingPaint || (!v.Prefs.Progress && v.Screen is not ("home" or "stats"))) return;
+        if (v.PendingPaint || (v.Screen is not ("home" or "stats") && (v.Screen.Length != 0 || !v.Prefs.Progress))) return;
         v.PendingPaint = true;
         QueueProgress(v);
     }
@@ -105,10 +115,19 @@ public sealed partial class RanksHud
             else if (v.Screen == "stats") DrawStats(p, v);
         });
     }
+    private void SetSection(CCSPlayerController p, Viewer v, string section) =>
+        Text(menu, p, v, "section", "4ill.ru  ·  " + section);
+
     private void Begin(CCSPlayerController p, Viewer v, string screen)
     {
         v.Version++; v.Screen = screen; v.Page = 0; v.Rows.Clear(); v.Busy = false; v.ConfirmAction=null;
-        Show(p,v,"ranks_commit",false);
+        v.Controls.Clear();
+        foreach (var id in new[] { "ranks_commit", "ranks_cancel", "Metrics", "BoardTop", "board_self", "PageNumber" })
+            Show(p, v, id, false);
+        Variant(menu, p, v, "RanksWindow", screen == "board" ? "wide" : "");
+        Show(p, v, "ranks_back", screen != "home");
+        SetSection(p, v, screen is "admin" or "targets" or "target" or "confirm" ? "Управление" : "Рейтинг игроков");
+        Text(menu, p, v, "serverName", "●  " + Server.MapName + (Config.ServerId > 0 ? "  #" + Config.ServerId : ""));
         Show(p, v, "RanksHome", screen == "home");
         Show(p, v, "RanksPage", screen != "home");
         Show(p, v, "ranks_admin", screen == "home" && v.Context?.Level >= 4);
@@ -117,11 +136,15 @@ public sealed partial class RanksHud
     {
         Begin(p, v, screen);
         Text(menu, p, v, "title", title); Text(menu, p, v, "description", description);
+        Show(p, v, "PageDescription", description.Length > 0);
         foreach (var row in rows) {
             if (row.Confirm) {
                 v.ConfirmAction=row.Click;
                 Text(menu,p,v,"commitLabel",row.Text);
                 Show(p,v,"ranks_commit",true);
+            } else if (row.Text == "Отмена" && row.Click is { } cancel && rows.Any(item => item.Confirm)) {
+                v.Controls["ranks_cancel"] = cancel;
+                Show(p, v, "ranks_cancel", true);
             } else v.Rows.Add(row);
         }
         DrawRows(p, v);
@@ -137,8 +160,19 @@ public sealed partial class RanksHud
             Show(p, v, "ranks_row" + i, show);
             if (!show) continue;
             var row = v.Rows[index];
-            Text(menu, p, v, "row" + i, row.Text);
-            Text(menu, p, v, "RowIcon" + i + "Rating", row.Icon?.StartsWith("competitive", StringComparison.Ordinal) == true ? "" : row.Rating ?? "");
+            string id = "ranks_row" + i;
+            var entry = row.Source?.Entry;
+            Variant(menu, p, v, id, entry != null ? (entry.Mine ? "ownBoardRow" : "boardRow")
+                : row.Switch is bool enabled ? (enabled ? "switchOn" : "switchOff") : "");
+            if (entry != null) {
+                Text(menu, p, v, "place" + i, entry.Place);
+                Text(menu, p, v, "name" + i, entry.Name + (entry.Mine ? " · Вы" : ""));
+                Text(menu, p, v, "Badge" + i, string.IsNullOrEmpty(row.Icon) ? row.Rating ?? "" : "");
+                Text(menu, p, v, "Kd" + i, entry.Kd ?? "");
+                Text(menu, p, v, "Time" + i, entry.Time ?? "");
+                Text(menu, p, v, "Visit" + i, entry.Visit ?? "");
+            } else Text(menu, p, v, "row" + i, row.Text);
+            Text(menu, p, v, "RowIcon" + i + "Rating", row.Icon?.StartsWith("competitive", StringComparison.Ordinal) == true || (entry != null && string.IsNullOrEmpty(row.Icon)) ? "" : row.Rating ?? "");
             Variant(menu, p, v, "RowIcon" + i, row.Icon ?? "");
         }
     }
@@ -194,13 +228,7 @@ public sealed partial class RanksHud
         if (api.Read(p) is not { } s) { Page(p, v, "stats", "Моя статистика", "Данные игрока загружаются."); return; }
         var rank = Rank(v, s.Points);
         var rows = new List<Row>{
-            new(rank.Name+"  ·  "+N(s.Points)+" XP  ·  "+(rank.Next is {} next ? "следующий порог "+N(next):"Высшее звание"),Icon:rank.Icon),
-            new("Убийства "+N(s.Kills)+"  ·  смерти "+N(s.Deaths)+"  ·  помощь "+N(s.Assists)),
-            new("В голову "+N(s.Headshots)+" ("+(s.Kills==0?0:Math.Round(100d*s.Headshots/s.Kills))+"%)  ·  K/D "+((double)s.Kills/Math.Max(1,s.Deaths)).ToString("0.00",Russian)),
-            new("Выстрелы "+N(s.Shots)+"  ·  попадания "+N(s.Hits)),
-            new("Раунды  ·  побед "+N(s.Wins)+"  ·  поражений "+N(s.Losses)),
-            new("В игре "+N(s.Seconds/3600)+" ч "+s.Seconds/60%60+" мин"),
-            new(v.Standing,()=>{v.Back.Push(()=>Stats(p,v)); Remote(p,v,HudSite.Screen("self"));})
+            new(v.Standing, () => { v.Back.Push(() => Stats(p, v)); Remote(p, v, HudSite.Screen("self")); })
         };
         if (hits?.ReadHits(p) is { } detail) rows.Add(new("Попадания и урон", () =>
         {
@@ -211,9 +239,26 @@ public sealed partial class RanksHud
         if (api.ResetEnabled) rows.Add(new("Полный сброс статистики", () => { v.Back.Push(() => Stats(p, v)); ResetPage(p, v); }));
         if (v.Screen=="stats") {
             v.Rows.Clear(); v.Rows.AddRange(rows);
-            Text(menu,p,v,"description","");
             DrawRows(p,v);
-        } else Page(p, v, "stats", "Моя статистика", "", rows.ToArray());
+        } else Page(p, v, "stats", "Моя статистика", rank.Name, rows.ToArray());
+        Text(menu, p, v, "description", rank.Name);
+        Metrics(p, v,
+            ("Опыт", N(s.Points) + " XP"), ("Следующий порог", rank.Next is int next ? N(next) : "Высшее звание"),
+            ("До повышения", rank.Next is int upper ? N(upper - s.Points) : "—"),
+            ("Выстрелы", N(s.Shots)), ("Попадания", N(s.Hits)), ("Убийства", N(s.Kills)),
+            ("Смерти", N(s.Deaths)), ("Помощь", N(s.Assists)), ("В голову", N(s.Headshots) + " · " + (s.Kills == 0 ? 0 : Math.Round(100d*s.Headshots/s.Kills)) + "%"),
+            ("K/D", ((double)s.Kills/Math.Max(1,s.Deaths)).ToString("0.00",Russian)),
+            ("Победы / поражения", N(s.Wins) + " / " + N(s.Losses)), ("Время игры", N(s.Seconds/3600) + " ч " + s.Seconds/60%60 + " мин"));
+    }
+    private void Metrics(CCSPlayerController p, Viewer v, params (string Key, string Value)[] items)
+    {
+        Show(p, v, "Metrics", true);
+        for (int line = 0; line < 4; line++) Show(p, v, "MetricLine" + line, line * 3 < items.Length);
+        for (int i = 0; i < items.Length; i++)
+        {
+            Text(menu, p, v, "metricKey" + i, items[i].Key);
+            Text(menu, p, v, "metricValue" + i, items[i].Value);
+        }
     }
     private void Preferences(CCSPlayerController p, Viewer v)
     {
@@ -227,9 +272,14 @@ public sealed partial class RanksHud
             }
             Preferences(p, v);
         }
-        Page(p, v, "prefs", "Настройки", v.PrefsReady ? "" : "Загрузка настроек…",
-            new Row("Показывать повышение  ·  " + (Config.ExternalPromotion ? "уведомления DM" : v.Prefs.Promotion ? "Вкл" : "Выкл"), Config.ExternalPromotion ? null : () => Toggle(false)),
-            new Row("Показывать прогресс в бою  ·  " + (v.Prefs.Progress ? "Вкл" : "Выкл"), () => Toggle(true)),
-            new Row("Дополнения сервера", () => { menu.Close(p); p.ExecuteClientCommandFromServer("css_lvllegacy"); }));
+        var rows = new List<Row>();
+        if (!Config.ExternalPromotion)
+            rows.Add(new("Показывать повышение", () => Toggle(false), Switch: v.Prefs.Promotion));
+        rows.Add(new("Показывать прогресс в бою", () => Toggle(true), Switch: v.Prefs.Progress));
+        if (api.ResetEnabled) rows.Add(new("Полный сброс статистики", () => {
+            v.Back.Push(() => Preferences(p, v));
+            ResetPage(p, v);
+        }));
+        Page(p, v, "prefs", "Настройки", v.PrefsReady ? "" : "Загрузка настроек…", rows.ToArray());
     }
 }

@@ -19,7 +19,7 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
     private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
     private static string N(long value) => value.ToString("N0", Russian);
     private sealed record Settings(bool Promotion = true, bool Progress = false);
-    private sealed record Row(string Text, Action? Click = null, string? Icon = null, string? Rating = null, bool Confirm = false);
+    private sealed record Row(string Text, Action? Click = null, string? Icon = null, string? Rating = null, bool Confirm = false, SiteRow? Source = null, bool? Switch = null);
     private sealed class Viewer(CCSPlayerController player)
     {
         public readonly int Slot = player.Slot;
@@ -33,6 +33,7 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         public int Version, Page, ToastVersion;
         public readonly List<Row> Rows = [];
         public Action? ConfirmAction;
+        public readonly Dictionary<string, Action> Controls = [];
         public readonly Stack<Action> Back = [];
         public readonly Dictionary<(PanelHandle, string), string> Values = [];
         public readonly Dictionary<(PanelHandle, string), string> Variants = [];
@@ -215,6 +216,8 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         if (Find(p) is not { } v) return false;
         menu.Open(p);
         if (!menu.IsOpenFor(p)) return false;
+        if (bar.IsOpenFor(p)) bar.Close(p);
+        if (toast.IsOpenFor(p)) toast.Close(p);
         Forget(v, menu);
         v.Back.Clear();
         if (screen == "home") Home(p, v);
@@ -258,7 +261,9 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         if (!p.IsValid || Find(p) is not { } v) return;
         if (e.Action == PanelAction.Close)
         {
-            v.Version++; v.Screen = ""; v.Rows.Clear(); v.Back.Clear(); v.Busy = false; return;
+            v.Version++; v.Screen = ""; v.Rows.Clear(); v.Back.Clear(); v.Controls.Clear(); v.Busy = false;
+            if (running && v.Prefs.Progress) ShowBar(p, v);
+            return;
         }
         if (e.Action == PanelAction.Restored)
         {
@@ -270,6 +275,11 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
             return;
         }
         if (e.Action != PanelAction.Button || v.Screen.Length == 0) return;
+        if (v.Controls.TryGetValue(e.ElementId, out var control))
+        {
+            if (!v.Busy) control();
+            return;
+        }
         switch (e.ElementId)
         {
             case "ranks_commit":
@@ -284,6 +294,7 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
                 return;
             case "ranks_prev":
             case "ranks_next":
+                if (v.Screen == "board") return;
                 v.Page = Math.Clamp(v.Page + (e.ElementId == "ranks_prev" ? -1 : 1), 0, Math.Max(0, (v.Rows.Count - 1) / 10));
                 DrawRows(p, v); return;
         }
