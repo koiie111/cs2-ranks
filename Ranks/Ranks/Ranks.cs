@@ -759,7 +759,11 @@ public partial class Ranks : BasePlugin
 
         NotifyPoints(player, before, user.value);
         var nextXp = rank.NextXp;
-        if (exp != 0 && Config.ShowExperienceMessages)
+        if (exp != 0 && GameplayAward is { } notify)
+        {
+            if (user.value != before) notify(player, user.value - before, messageKey, messageArgument);
+        }
+        else if (exp != 0 && Config.ShowExperienceMessages)
         {
             var msg = messageKey == null ? string.Empty : messageArgument == null
                 ? Localizer[messageKey].Value
@@ -857,7 +861,7 @@ public partial class Ranks : BasePlugin
             Prefix = "[ {BLUE}Ranks {DEFAULT}]",
             TeamKillAllowed = true,
             UseCommandWithoutPrefix = true,
-            ShowExperienceMessages = true,
+            ShowExperienceMessages = false,
             MinPlayers = 4,
             InitialExperiencePoints = 500,
             StatisticsResetEnabled = true,

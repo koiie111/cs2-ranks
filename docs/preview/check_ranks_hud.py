@@ -378,6 +378,25 @@ def check(p):
     expect(p.locator("#overlay")).to_be_hidden()
 
 
+def check_awards(p):
+    p.get_by_role("button", name="Сезон №7 · Начисления XP").click()
+    expect(p.locator("#content")).to_contain_text("14.12.2026 00:00")
+    p.locator("#back").click()
+    for chat, popup in [(False, False), (True, False), (False, True), (True, True)]:
+        p.get_by_role("button", name="Настройки", exact=True).click()
+        for name, enabled in [("Начисления XP в чате", chat), ("Начисления XP внизу экрана", popup)]:
+            control = p.get_by_role("switch", name=name)
+            if (control.get_attribute("aria-checked") == "true") != enabled:
+                control.click()
+        p.locator("#sampleXp").click()
+        assert p.locator("#awardChat").is_visible() == chat
+        assert p.locator("#awardPreview").is_visible() == popup
+        p.locator("#open").click()
+    p.reload()
+    p.get_by_role("button", name="Настройки", exact=True).click()
+    expect(p.get_by_role("switch", name="Начисления XP внизу экрана")).to_have_attribute("aria-checked", "true")
+
+
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument(
@@ -404,6 +423,10 @@ if __name__ == "__main__":
         )
         page.goto(opt.html.resolve().as_uri())
         check(page)
+        award_page = browser.new_page(locale="ru-RU")
+        award_page.goto(opt.html.resolve().as_uri())
+        check_awards(award_page)
+        award_page.close()
         assert not errors, errors
         assert not requests, requests
         browser.close()

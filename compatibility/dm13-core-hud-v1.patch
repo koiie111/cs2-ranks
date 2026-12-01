@@ -1,146 +1,64 @@
---- a/Ranks/Ranks/Ranks.cs
-+++ b/Ranks/Ranks/Ranks.cs
-@@ -22,12 +22,12 @@
- namespace Ranks;
- 
- [MinimumApiVersion(210)]
--public class Ranks : BasePlugin
-+public partial class Ranks : BasePlugin
- {
-     public override string ModuleAuthor => "thesamefabius";
-     public override string ModuleDescription => "Adds a rating system to the server";
-     public override string ModuleName => "[Ranks] Core";
--    public override string ModuleVersion => "v2.0.5-dm.2";
-+    public override string ModuleVersion => "v2.0.5-dm.2-hud.1";
- 
-     public string DbConnectionString = string.Empty;
- 
-@@ -88,6 +88,7 @@
-     {
-         RanksApi = new RanksApi(this);
-         Capabilities.RegisterPluginCapability(IRanksApi.Capability, () => RanksApi);
-+        Capabilities.RegisterPluginCapability(IRanksHudApi.Capability, () => this);
- 
-         Config = LoadConfig();
-         if (Config.ActiveHumanCombatOnly)
-@@ -166,7 +167,6 @@
-         _ = Task.Run(() => GetUserStats(identity, steamId, snapshot));
-     }
- 
--    [RequiresPermissions("@css/root")]
-     [CommandHelper(1, "<username or #userid or @steamid> [exp (def. 0)]")]
-     [ConsoleCommand("css_lr_giveexp")]
-     public void OnCmdGiveExp(CCSPlayerController? player, CommandInfo info)
-@@ -183,12 +183,17 @@
-         if (info.ArgCount >= 3)
-             exp = int.TryParse(info.GetArg(2), out var value) ? value : 0;
- 
-+        if (player != null)
-+        {
-+            if (exp <= 0 || RequestAdjustment?.Invoke(player,target,exp) != true)
-+                ReplyToCommand(player,"Требуется подтверждение доступа куратора.");
-+            return;
-+        }
-         RanksApi.GivePlayerExperience(target, exp);
-         ReplyToCommand(player, Localizer["command.give_exp", exp, target.PlayerName]);
-         ReplyToCommand(target, Localizer["command.target.give_exp", player?.PlayerName ?? "Console", exp]);
-     }
- 
--    [RequiresPermissions("@css/root")]
-     [CommandHelper(1, "<username or #userid or @steamid> [exp (def. 0)]")]
-     [ConsoleCommand("css_lr_takeexp")]
-     public void OnCmdTakeExp(CCSPlayerController? player, CommandInfo info)
-@@ -205,6 +210,12 @@
-         if (info.ArgCount >= 3)
-             exp = int.TryParse(info.GetArg(2), out var value) ? value : 0;
- 
-+        if (player != null)
-+        {
-+            if (exp <= 0 || RequestAdjustment?.Invoke(player,target,-exp) != true)
-+                ReplyToCommand(player,"Требуется подтверждение доступа куратора.");
-+            return;
-+        }
-         RanksApi.TakePlayerExperience(target, exp);
-         ReplyToCommand(player, Localizer["command.take_exp", exp, target.PlayerName]);
-         ReplyToCommand(target, Localizer["command.target.take_exp", player?.PlayerName ?? "Console", exp]);
-@@ -338,6 +349,8 @@
-             if (user.value <= 0 && initPoints > 0)
-                 user.value = initPoints;
-             Users[steamId.SteamId64] = user;
-+            var player=Utilities.GetPlayerFromSlot(slot);
-+            if(player is { IsValid:true } && player.SteamID==steamId.SteamId64) Loaded?.Invoke(player);
-         });
-     }
-     
-@@ -698,6 +711,8 @@
-             value = initialExperience
-         };
-         Users[player.SteamID] = user;
-+        Resetting?.Invoke(player);
-+        Loaded?.Invoke(player);
-         _databaseWork!.Save(player.SteamID, CaptureSave(fresh, user, fresh.StartedAt,
-             DateTimeOffset.UtcNow.ToUnixTimeSeconds(), table));
-     }
-@@ -726,6 +741,7 @@
-         if (!RanksEnable.Value) return;
-         var newExp = RanksApi.OnPlayerExperienceChanged(player, exp);
-         exp = newExp ?? exp;
-+        var beforePoints=user.value;
-         user.value += exp;
- 
-         user.kills += kills;
-@@ -739,6 +755,7 @@
- 
-         if (user.value <= 0) user.value = Config.InitialExperiencePoints;
- 
-+        NotifyPoints(player,beforePoints,user.value);
-         var rank = _thresholds.Find(user.value);
-         if (rank.Level == 0 && rank.NextXp != 0 && user.rank != 0)
-         {
---- a/Ranks/Ranks/RanksApi.cs
-+++ b/Ranks/Ranks/RanksApi.cs
-@@ -55,21 +55,27 @@
-     {
-         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
- 
--        user.value = exp;
-+        var before=user.value;
-+        user.value=exp;
-+        _ranks.NotifyPoints(player,before,user.value);
-     }
- 
-     public void GivePlayerExperience(CCSPlayerController player, int exp)
-     {
-         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
- 
--        user.value += exp;
-+        var before=user.value;
-+        user.value+=exp;
-+        _ranks.NotifyPoints(player,before,user.value);
-     }
- 
-     public void TakePlayerExperience(CCSPlayerController player, int exp)
-     {
-         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
- 
--        user.value -= exp;
-+        var before=user.value;
-+        user.value-=exp;
-+        _ranks.NotifyPoints(player,before,user.value);
-     }
- 
-     public void PrintToChat(CCSPlayerController player, string message)
---- a/Ranks/Ranks/RankThresholds.cs
-+++ b/Ranks/Ranks/RankThresholds.cs
-@@ -14,6 +14,8 @@
-                 return (group.Key, group.First().Key, level);
-             }).ToArray();
-     }
+diff --git a/Ranks/Ranks/ExperienceFeed.cs b/Ranks/Ranks/ExperienceFeed.cs
+new file mode 100644
+index 0000000..71be963
+--- /dev/null
++++ b/Ranks/Ranks/ExperienceFeed.cs
+@@ -0,0 +1,52 @@
++using CounterStrikeSharp.API.Core;
++using RanksApi;
 +
-+    public IReadOnlyList<(int Required,string Name,int Level)> Values => _thresholds;
- 
-     public (string Name, int Level, long NextXp) Find(long experience)
-     {
++namespace Ranks;
++
++public partial class Ranks : IRanksExperienceFeed
++{
++    public Action<CCSPlayerController, int, string?, string?>? GameplayAward { get; set; }
++
++    public IReadOnlyList<string> ReadAwardRules()
++    {
++        var events = Config.Events;
++        var death = events.EventPlayerDeath;
++        var extra = events.Additionally;
++        var rows = new List<string>();
++        void Rule(string name, int amount)
++        {
++            if (amount != 0) rows.Add($"{name}   {amount:+#;-#;0} XP");
++        }
++
++        if (!RanksEnable.Value) rows.Add("Начисление опыта сейчас выключено.");
++        rows.Add(Config.MinPlayers > 0 ? $"После разминки · минимум игроков: {Config.MinPlayers}." : "Опыт начисляется после разминки.");
++        if (Config.ActiveHumanCombatOnly && Config.DmProgressiveExperience) {
++            rows.Add($"Убийство: база {death.Kills} XP, поправка за разницу званий от −3 до +3, минимум +1.");
++            rows.Add($"Смерть: база {death.Deaths} XP с обратной поправкой, минимум 1 XP потери.");
++        } else if (Config.TypeStatistics == 1) {
++            rows.Add("Убийство: зависит от опыта соперника и вашего опыта, минимум +1 XP.");
++            rows.Add($"Смерть: опыт за убийство × {Config.KillCoefficient:G}, минимум 1 XP потери.");
++        } else {
++            Rule("Убийство", death.Kills);
++            Rule("Смерть", death.Deaths);
++        }
++        Rule("Помощь", death.Assists);
++        if (!Config.TeamKillAllowed) Rule("Убийство союзника", death.KillingAnAlly);
++        if (!Config.ActiveHumanCombatOnly) Rule("Самоубийство", death.Suicide);
++        Rule("В голову", extra.Headshot);
++        Rule("Без прицела", extra.Noscope);
++        Rule("В ослеплении", extra.Attackerblind);
++        Rule("Через дым", extra.Thrusmoke);
++        Rule("Через стену", extra.Penetrated);
++        foreach (var (weapon, amount) in Config.Weapon) Rule("Бонус за " + weapon, amount);
++        if (Config.ActiveHumanCombatOnly) return rows;
++        Rule("Победа в раунде", events.EventRoundEnd.Winner);
++        Rule("Поражение в раунде", events.EventRoundEnd.Loser);
++        Rule("Лучший игрок раунда", events.EventRoundMvp);
++        Rule("Подбор бомбы", events.EventPlayerBomb.PickUpBomb);
++        Rule("Сброс бомбы", events.EventPlayerBomb.DroppedBomb);
++        Rule("Установка бомбы", events.EventPlayerBomb.PlantedBomb);
++        Rule("Обезвреживание", events.EventPlayerBomb.DefusedBomb);
++        return rows;
++    }
++}
+diff --git a/Ranks/Ranks/HudApi.cs b/Ranks/Ranks/HudApi.cs
+new file mode 100644
+index 0000000..b1015d8
 --- /dev/null
 +++ b/Ranks/Ranks/HudApi.cs
 @@ -0,0 +1,45 @@
@@ -189,6 +107,196 @@
 +        if (before != after) PointsChanged?.Invoke(player, before, after);
 +    }
 +}
+diff --git a/Ranks/Ranks/RankThresholds.cs b/Ranks/Ranks/RankThresholds.cs
+index ce2a75a..c31251b 100644
+--- a/Ranks/Ranks/RankThresholds.cs
++++ b/Ranks/Ranks/RankThresholds.cs
+@@ -15,6 +15,8 @@ internal sealed class RankThresholds
+             }).ToArray();
+     }
+ 
++    public IReadOnlyList<(int Required,string Name,int Level)> Values => _thresholds;
++
+     public (string Name, int Level, long NextXp) Find(long experience)
+     {
+         var start = 0;
+diff --git a/Ranks/Ranks/Ranks.cs b/Ranks/Ranks/Ranks.cs
+index 276f477..d77c067 100644
+--- a/Ranks/Ranks/Ranks.cs
++++ b/Ranks/Ranks/Ranks.cs
+@@ -22,12 +22,12 @@ using RanksApi;
+ namespace Ranks;
+ 
+ [MinimumApiVersion(210)]
+-public class Ranks : BasePlugin
++public partial class Ranks : BasePlugin
+ {
+     public override string ModuleAuthor => "thesamefabius";
+     public override string ModuleDescription => "Adds a rating system to the server";
+     public override string ModuleName => "[Ranks] Core";
+-    public override string ModuleVersion => "v2.0.5-dm.2";
++    public override string ModuleVersion => "v2.0.5-dm.2-hud.1";
+ 
+     public string DbConnectionString = string.Empty;
+ 
+@@ -88,6 +88,7 @@ public class Ranks : BasePlugin
+     {
+         RanksApi = new RanksApi(this);
+         Capabilities.RegisterPluginCapability(IRanksApi.Capability, () => RanksApi);
++        Capabilities.RegisterPluginCapability(IRanksHudApi.Capability, () => this);
+ 
+         Config = LoadConfig();
+         if (Config.ActiveHumanCombatOnly)
+@@ -166,7 +167,6 @@ public class Ranks : BasePlugin
+         _ = Task.Run(() => GetUserStats(identity, steamId, snapshot));
+     }
+ 
+-    [RequiresPermissions("@css/root")]
+     [CommandHelper(1, "<username or #userid or @steamid> [exp (def. 0)]")]
+     [ConsoleCommand("css_lr_giveexp")]
+     public void OnCmdGiveExp(CCSPlayerController? player, CommandInfo info)
+@@ -183,12 +183,17 @@ public class Ranks : BasePlugin
+         if (info.ArgCount >= 3)
+             exp = int.TryParse(info.GetArg(2), out var value) ? value : 0;
+ 
++        if (player != null)
++        {
++            if (exp <= 0 || RequestAdjustment?.Invoke(player,target,exp) != true)
++                ReplyToCommand(player,"Требуется подтверждение доступа куратора.");
++            return;
++        }
+         RanksApi.GivePlayerExperience(target, exp);
+         ReplyToCommand(player, Localizer["command.give_exp", exp, target.PlayerName]);
+         ReplyToCommand(target, Localizer["command.target.give_exp", player?.PlayerName ?? "Console", exp]);
+     }
+ 
+-    [RequiresPermissions("@css/root")]
+     [CommandHelper(1, "<username or #userid or @steamid> [exp (def. 0)]")]
+     [ConsoleCommand("css_lr_takeexp")]
+     public void OnCmdTakeExp(CCSPlayerController? player, CommandInfo info)
+@@ -205,6 +210,12 @@ public class Ranks : BasePlugin
+         if (info.ArgCount >= 3)
+             exp = int.TryParse(info.GetArg(2), out var value) ? value : 0;
+ 
++        if (player != null)
++        {
++            if (exp <= 0 || RequestAdjustment?.Invoke(player,target,-exp) != true)
++                ReplyToCommand(player,"Требуется подтверждение доступа куратора.");
++            return;
++        }
+         RanksApi.TakePlayerExperience(target, exp);
+         ReplyToCommand(player, Localizer["command.take_exp", exp, target.PlayerName]);
+         ReplyToCommand(target, Localizer["command.target.take_exp", player?.PlayerName ?? "Console", exp]);
+@@ -338,6 +349,8 @@ public class Ranks : BasePlugin
+             if (user.value <= 0 && initPoints > 0)
+                 user.value = initPoints;
+             Users[steamId.SteamId64] = user;
++            var player=Utilities.GetPlayerFromSlot(slot);
++            if(player is { IsValid:true } && player.SteamID==steamId.SteamId64) Loaded?.Invoke(player);
+         });
+     }
+     
+@@ -698,6 +711,8 @@ public class Ranks : BasePlugin
+             value = initialExperience
+         };
+         Users[player.SteamID] = user;
++        Resetting?.Invoke(player);
++        Loaded?.Invoke(player);
+         _databaseWork!.Save(player.SteamID, CaptureSave(fresh, user, fresh.StartedAt,
+             DateTimeOffset.UtcNow.ToUnixTimeSeconds(), table));
+     }
+@@ -726,6 +741,7 @@ public class Ranks : BasePlugin
+         if (!RanksEnable.Value) return;
+         var newExp = RanksApi.OnPlayerExperienceChanged(player, exp);
+         exp = newExp ?? exp;
++        var beforePoints=user.value;
+         user.value += exp;
+ 
+         user.kills += kills;
+@@ -739,6 +755,7 @@ public class Ranks : BasePlugin
+ 
+         if (user.value <= 0) user.value = Config.InitialExperiencePoints;
+ 
++        NotifyPoints(player,beforePoints,user.value);
+         var rank = _thresholds.Find(user.value);
+         if (rank.Level == 0 && rank.NextXp != 0 && user.rank != 0)
+         {
+@@ -753,7 +770,11 @@ public class Ranks : BasePlugin
+         }
+ 
+         var nextXp = rank.NextXp;
+-        if (exp != 0 && Config.ShowExperienceMessages)
++        if (exp != 0 && GameplayAward is { } notify)
++        {
++            if (user.value != beforePoints) notify(player, user.value - beforePoints, messageKey, messageArgument);
++        }
++        else if (exp != 0 && Config.ShowExperienceMessages)
+         {
+             var msg = messageKey == null ? string.Empty : messageArgument == null
+                 ? Localizer[messageKey].Value
+@@ -851,7 +872,7 @@ public class Ranks : BasePlugin
+             Prefix = "[ {BLUE}Ranks {DEFAULT}]",
+             TeamKillAllowed = true,
+             UseCommandWithoutPrefix = true,
+-            ShowExperienceMessages = true,
++            ShowExperienceMessages = false,
+             MinPlayers = 4,
+             InitialExperiencePoints = 500,
+             StatisticsResetEnabled = true,
+diff --git a/Ranks/Ranks/RanksApi.cs b/Ranks/Ranks/RanksApi.cs
+index 87e56dd..cfe0a44 100644
+--- a/Ranks/Ranks/RanksApi.cs
++++ b/Ranks/Ranks/RanksApi.cs
+@@ -55,21 +55,27 @@ public class RanksApi : IRanksApi, IDmCombatEligibility
+     {
+         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
+ 
+-        user.value = exp;
++        var before=user.value;
++        user.value=exp;
++        _ranks.NotifyPoints(player,before,user.value);
+     }
+ 
+     public void GivePlayerExperience(CCSPlayerController player, int exp)
+     {
+         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
+ 
+-        user.value += exp;
++        var before=user.value;
++        user.value+=exp;
++        _ranks.NotifyPoints(player,before,user.value);
+     }
+ 
+     public void TakePlayerExperience(CCSPlayerController player, int exp)
+     {
+         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
+ 
+-        user.value -= exp;
++        var before=user.value;
++        user.value-=exp;
++        _ranks.NotifyPoints(player,before,user.value);
+     }
+ 
+     public void PrintToChat(CCSPlayerController player, string message)
+diff --git a/Ranks/RanksApi/IRanksExperienceFeed.cs b/Ranks/RanksApi/IRanksExperienceFeed.cs
+new file mode 100644
+index 0000000..9b71a72
+--- /dev/null
++++ b/Ranks/RanksApi/IRanksExperienceFeed.cs
+@@ -0,0 +1,10 @@
++using CounterStrikeSharp.API.Core;
++
++namespace RanksApi;
++
++/// <summary>Optional gameplay feedback from Core; invoked only after a nonzero applied change.</summary>
++public interface IRanksExperienceFeed
++{
++    Action<CCSPlayerController, int, string?, string?>? GameplayAward { get; set; }
++    IReadOnlyList<string> ReadAwardRules();
++}
+diff --git a/Ranks/RanksApi/IRanksHudApi.cs b/Ranks/RanksApi/IRanksHudApi.cs
+new file mode 100644
+index 0000000..f3a8d14
 --- /dev/null
 +++ b/Ranks/RanksApi/IRanksHudApi.cs
 @@ -0,0 +1,32 @@
@@ -224,6 +332,9 @@
 +    int[]? ReadHits(CCSPlayerController player);
 +    Task<bool> ResetHits(CCSPlayerController player);
 +}
+diff --git a/Ranks/RanksApi/IRanksPromotionOwner.cs b/Ranks/RanksApi/IRanksPromotionOwner.cs
+new file mode 100644
+index 0000000..da7f124
 --- /dev/null
 +++ b/Ranks/RanksApi/IRanksPromotionOwner.cs
 @@ -0,0 +1,11 @@

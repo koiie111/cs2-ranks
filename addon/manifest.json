@@ -1,5 +1,5 @@
 {
-  "revision": "ranks-hud-v1-mock-layout",
+  "revision": "ranks-hud-v1-season-xp",
   "files": [
     {
       "source": "materials/ranks_hud/nav_admin.vtex",
@@ -136,6 +136,10 @@
     {
       "source": "panorama/styles/custom_game/ranks_hud.css",
       "compiled_uri": "panorama/styles/custom_game/ranks_hud.vcss_c"
+    },
+    {
+      "source": "panorama/layout/custom_game/ranks_award.xml",
+      "compiled_uri": "panorama/layout/custom_game/ranks_award.vxml_c"
     }
   ],
   "layout_ids": {
@@ -155,6 +159,7 @@
       "ranks_stats",
       "ranks_leaders",
       "ranks_prefs",
+      "ranks_info",
       "ranks_admin",
       "RanksPage",
       "PageDescription",
@@ -214,6 +219,9 @@
       "RanksPromotion",
       "PromotionIcon",
       "PromotionText"
+    ],
+    "ranks_award": [
+      "RanksAward"
     ]
   }
 }

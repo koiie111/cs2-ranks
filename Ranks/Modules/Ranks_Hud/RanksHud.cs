@@ -18,7 +18,11 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
     public void OnConfigParsed(HudConfig config) => Config = config;
     private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
     private static string N(long value) => value.ToString("N0", Russian);
-    private sealed record Settings(bool Promotion = true, bool Progress = false);
+    private sealed record Settings(bool Promotion = true, bool Progress = false)
+    {
+        public bool XpChat { get; init; }
+        public bool XpPopup { get; init; }
+    }
     private sealed record Row(string Text, Action? Click = null, string? Icon = null, string? Rating = null, bool Confirm = false, SiteRow? Source = null, bool? Switch = null);
     private sealed class Viewer(CCSPlayerController player)
     {
@@ -33,6 +37,8 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         public int Version, Page, ToastVersion;
         public readonly List<Row> Rows = [];
         public Action? ConfirmAction;
+        public Dictionary<string, long>? Awards;
+        public CounterStrikeSharp.API.Modules.Timers.Timer? FlushAward, HideAward;
         public readonly Dictionary<string, Action> Controls = [];
         public readonly Stack<Action> Back = [];
         public readonly Dictionary<(PanelHandle, string), string> Values = [];
@@ -44,6 +50,8 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
     private PanelHandle menu = null!, bar = null!, toast = null!;
     private IRanksHudApi api = null!;
     private IRanksHitDetails? hits;
+    private IRanksExperienceFeed? feed;
+    private PanelHandle? award;
     private HudSite site = null!;
     private string prefsPath = "";
     private volatile bool running;
@@ -76,6 +84,14 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         menu = Spawn("menu", "RanksMenu", true);
         bar = Spawn("progress", "RanksProgress", false);
         toast = Spawn("promotion", "RanksPromotion", false);
+        feed = api as IRanksExperienceFeed;
+        if (feed != null) {
+            award = Spawn("award", "RanksAward", false);
+            award.OnEvent += e => {
+                if (e.Action == PanelAction.Restored) award.Close(e.Player);
+            };
+            feed.GameplayAward = OnGameplayAward;
+        }
         running = true;
         CounterStrikeSharp.API.Core.Capabilities.Capabilities.RegisterPluginCapability(IRanksPromotionOwner.Capability, () => this);
         menu.OnEvent += MenuEvent;
@@ -185,7 +201,10 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
     }
     private void Disconnect(int slot)
     {
-        if (!viewers.Remove(slot, out var v) || !v.FounderOpened) return;
+        if (!viewers.Remove(slot, out var v)) return;
+        v.FlushAward?.Kill();
+        v.HideAward?.Kill();
+        if (!v.FounderOpened) return;
         _ = Revoke(site,v.Steam,v.Session);
     }
     private Task Revoke(HudSite transport,ulong steam,string session) => Task.Run(async () =>
@@ -197,6 +216,7 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
     {
         if (!running) return;
         running = false;
+        if (feed != null) feed.GameplayAward = null;
         api.Resetting -= OnResetting;
         api.Loaded -= OnLoaded;
         api.PointsChanged -= PointsChanged;
@@ -216,6 +236,7 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         if (Find(p) is not { } v) return false;
         menu.Open(p);
         if (!menu.IsOpenFor(p)) return false;
+        if (award?.IsOpenFor(p) == true) award.Close(p);
         if (bar.IsOpenFor(p)) bar.Close(p);
         if (toast.IsOpenFor(p)) toast.Close(p);
         Forget(v, menu);
@@ -298,7 +319,7 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
                 v.Page = Math.Clamp(v.Page + (e.ElementId == "ranks_prev" ? -1 : 1), 0, Math.Max(0, (v.Rows.Count - 1) / 10));
                 DrawRows(p, v); return;
         }
-        if (v.Screen == "home" && e.ElementId is "ranks_stats" or "ranks_ladder" or "ranks_leaders" or "ranks_prefs" or "ranks_admin")
+        if (v.Screen == "home" && e.ElementId is "ranks_stats" or "ranks_ladder" or "ranks_leaders" or "ranks_prefs" or "ranks_info" or "ranks_admin")
         {
             Navigate(p, v, e.ElementId[6..]); return;
         }

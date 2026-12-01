@@ -21,8 +21,10 @@ internal sealed record BoardEntry(string Place, string Name, bool Mine, string? 
 internal sealed record PodiumEntry(string Place, string Name);
 internal sealed record BoardPage(string Mode, string Period, int Page, int Pages, int Type, string? Family);
 internal sealed record SiteRow(string Label, JsonObject? Next, string? Link, string? Prompt, string? Icon, string? Rating, string? Command, string? Map, BoardEntry? Entry, PodiumEntry? Podium);
+internal sealed record PublicSeason(string Title, string Status, string? Start, string? End, string? Zone, int? Rounds);
 internal sealed class SitePage
 {
+    public PublicSeason? Season { get; init; }
     public BoardPage? Board { get; init; }
     public string? Title { get; init; }
     public string? Description { get; init; }

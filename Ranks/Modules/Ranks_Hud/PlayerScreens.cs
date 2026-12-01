@@ -124,7 +124,7 @@ public sealed partial class RanksHud
         v.Controls.Clear();
         foreach (var id in new[] { "ranks_commit", "ranks_cancel", "Metrics", "BoardTop", "board_self", "PageNumber" })
             Show(p, v, id, false);
-        Variant(menu, p, v, "RanksWindow", screen == "board" ? "wide" : "");
+        Variant(menu, p, v, "RanksWindow", screen switch { "board" => "wide", "info" => "awardRules", _ => "" });
         Show(p, v, "ranks_back", screen != "home");
         SetSection(p, v, screen is "admin" or "targets" or "target" or "confirm" ? "Управление" : "Рейтинг игроков");
         Text(menu, p, v, "serverName", "●  " + Server.MapName + (Config.ServerId > 0 ? "  #" + Config.ServerId : ""));
@@ -181,12 +181,14 @@ public sealed partial class RanksHud
     {
         Begin(p, v, "home");
         DrawRows(p, v); PaintProgress(menu, p, v, "Hero");
+        InfoLabel(p, v);
         // The site uses the same mode policy as the monthly job. Never query it on an XP event.
         Show(p, v, "ranks_admin", false);
         if (!site.Configured) return;
         Request(v, HudSite.Screen("context"), (current, data) =>
         {
             v.Context = data;
+            InfoLabel(current, v);
             Show(current, v, "ranks_admin", data.Level >= 4);
             PaintProgress(menu, current, v, "Hero");
         }, quiet: true);
@@ -198,6 +200,7 @@ public sealed partial class RanksHud
         {
             case "stats": Stats(p, v); break;
             case "ladder": Ladder(p, v); break;
+            case "info": AwardInfo(p, v); break;
             case "prefs": Preferences(p, v); break;
             case "leaders": Remote(p, v, HudSite.Screen("leaders")); break;
             case "reset": ResetPage(p, v); break;
@@ -272,10 +275,20 @@ public sealed partial class RanksHud
             }
             Preferences(p, v);
         }
+        void ChangeXpPreference(bool chat)
+        {
+            if (!v.PrefsReady) return;
+            SavePreferences(v, chat ? v.Prefs with { XpChat = !v.Prefs.XpChat } : v.Prefs with { XpPopup = !v.Prefs.XpPopup });
+            Preferences(p, v);
+        }
         var rows = new List<Row>();
         if (!Config.ExternalPromotion)
             rows.Add(new("Показывать повышение", () => Toggle(false), Switch: v.Prefs.Promotion));
         rows.Add(new("Показывать прогресс в бою", () => Toggle(true), Switch: v.Prefs.Progress));
+        if (feed != null) {
+            rows.Add(new("Начисления XP в чате", () => ChangeXpPreference(true), Switch: v.Prefs.XpChat));
+            rows.Add(new("Начисления XP внизу экрана", () => ChangeXpPreference(false), Switch: v.Prefs.XpPopup));
+        }
         if (api.ResetEnabled) rows.Add(new("Полный сброс статистики", () => {
             v.Back.Push(() => Preferences(p, v));
             ResetPage(p, v);

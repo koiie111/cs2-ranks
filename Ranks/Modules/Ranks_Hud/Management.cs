@@ -8,7 +8,7 @@ namespace RanksHud;
 
 public sealed partial class RanksHud
 {
-    private void Request(Viewer v, JsonObject query, Action<CCSPlayerController, SitePage> done, bool quiet = false)
+    private void Request(Viewer v, JsonObject query, Action<CCSPlayerController, SitePage> done, bool quiet = false, Action? unavailable = null)
     {
         int version = v.Version;
         string session = v.Session;
@@ -28,6 +28,7 @@ public sealed partial class RanksHud
                 if (Resolve(v) is not { } p || v.Version != version || v.Screen.Length == 0) return;
                 v.Busy = false;
                 if (data != null) done(p, data);
+                else if (unavailable != null) unavailable();
                 else if (!quiet && query["screen"]?.ToString() == "founder")
                     Page(p, v, "error", "Нет ответа от сайта", error ?? "Ошибка сайта.",
                         new Row("Проверить состояние", () => Remote(p, v, HudSite.Screen("founder"))));

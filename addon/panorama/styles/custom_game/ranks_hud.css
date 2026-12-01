@@ -149,3 +149,11 @@ Button:hover { brightness:1.18; }
 .RemainingLine { width:100%; flow-children:right; }
 .RemainingLine .Remaining { width:fit-children; max-width:80%; white-space:nowrap; }
 .XpLeft { font-size:17px; color:#d8fa83; font-weight:bold; margin-left:5px; }
+
+.InfoEntry { width:100%; margin-top:10px; height:40px; padding:0px 15px; border-bottom:1px solid #394245; }
+.InfoText { vertical-align:center; width:95%; color:#c2cbbf; font-size:17px; }
+.Award { align:center bottom; margin-bottom:16%; flow-children:down; max-width:540px; padding:6px 16px;
+    background-color:#1c2423ec; border:1px solid #535f4c; border-radius:8px; }
+.AwardAmount { horizontal-align:center; color:#d8fa83; font-size:23px; font-weight:bold; }
+.AwardReason { horizontal-align:center; color:#dce1dc; font-size:16px; max-width:505px; white-space:normal; text-align:center; }
+.awardRules .RowText { width:100%; white-space:normal; }

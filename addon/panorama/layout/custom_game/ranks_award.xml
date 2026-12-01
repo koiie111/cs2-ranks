@@ -1,0 +1,9 @@
+<root>
+  <styles><include src="s2r://panorama/styles/custom_game/ranks_hud.vcss_c" /></styles>
+  <Panel class="Outer" hittest="false">
+    <Panel id="RanksAward" class="Award Hide" hittest="false">
+      <Label class="AwardAmount" text="{s:awardAmount}" hittest="false" />
+      <Label class="AwardReason" text="{s:awardReason}" hittest="false" />
+    </Panel>
+  </Panel>
+</root>

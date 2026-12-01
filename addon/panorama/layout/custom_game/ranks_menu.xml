@@ -48,6 +48,10 @@
               <Label class="CardText" text="Настройки" hittest="false" />
             </Button>
           </Panel>
+          <Button id="ranks_info" class="InfoEntry">
+            <Label class="InfoText" text="{s:infoLabel}" hittest="false" />
+            <Label class="EndChevron" text="›" hittest="false" />
+          </Button>
           <Button id="ranks_admin" class="AdminEntry Hide">
             <Panel class="Glyph nav-admin" hittest="false" />
             <Label class="AdminLabel" text="Управление" hittest="false" />

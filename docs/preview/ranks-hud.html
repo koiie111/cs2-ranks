@@ -1460,6 +1460,10 @@
           margin-top: 3px;
         }
       }
+    #awardPreview, #awardChat {position:absolute;pointer-events:none;background:#1c2423ec;color:#eef3e8;border-radius:7px;padding:7px 12px;font-size:12px}
+      #awardPreview {left:50%;bottom:16%;transform:translateX(-50%);text-align:center;border:1px solid #535f4c}
+      #awardPreview b {display:block;color:var(--lime);font-size:16px}
+      #awardChat {left:3%;bottom:17%}
     </style>
   </head>
   <body>
@@ -1538,6 +1542,8 @@
               ><button type="button" id="cancelPrompt">Отмена</button>
             </div>
           </form>
+          <div id="awardPreview" hidden><b>+14 XP</b><small>Убийство +13 · В голову +1</small></div>
+          <div id="awardChat" hidden>[4ill.ru] +14 XP · Убийство +13 · В голову +1</div>
           <div class="combat" id="combat" hidden></div>
           <div class="promotion" id="promotion" hidden></div>
           <div id="notice" role="status" hidden></div>
@@ -1559,6 +1565,7 @@
           </select></label
         >
         <div class="tools">
+          <button id="sampleXp">Убийство</button>
           <button id="simulate">
             <i aria-hidden="true" class="ph ph-medal"></i> Повышение</button
           ><button id="open">
@@ -1783,7 +1790,7 @@
         noticeTimer,
         promotionTimer,
         formNonce = 0;
-      let prefs = { promotion: true, progress: false };
+      let prefs = { promotion: true, progress: false, xpChat: false, xpPopup: false };
       try {
         Object.assign(
           prefs,
@@ -1925,6 +1932,7 @@
         $("#open").focus();
       }
       function openMenu() {
+        $("#awardPreview").hidden = $("#awardChat").hidden = true;
         pending = null;
         clearTimeout(promotionTimer);
         $("#promotion").hidden = true;
@@ -1971,6 +1979,7 @@
               btn(`${ic(icon)}<span>${s}</span>`, () => go(key), "tile"),
             )
             .join("")}</div>` +
+          btn(gameMode === "retake" ? "Сезон №7 · Начисления XP" : "Как начисляется опыт", () => go("awardInfo"), "admin-entry") +
           (canManageRanks()
             ? btn(
                 `${ic("shield-check")} Управление ${ic("caret-right")}`,
@@ -2071,6 +2080,8 @@
           title("Настройки") +
           toggle("Показывать повышение", "promotion") +
           toggle("Показывать прогресс в бою", "progress") +
+          toggle("Начисления XP в чате", "xpChat") +
+          toggle("Начисления XP внизу экрана", "xpPopup") +
           `<div class="actions">${resetLink()}</div>` +
           (scenario() === "locked"
             ? box("Сброс закрыт на время подведения итогов.")
@@ -3269,6 +3280,9 @@
       }
       const views = {
         home: homeView,
+        awardInfo: () => (gameMode === "retake" ? title("Сезон №7 · Зимний сезон", "Идёт сезон") +
+          box("Начало: 16.11.2026 00:00 · Конец: 14.12.2026 00:00 (Europe/Moscow)") : "") +
+          title("Как начисляется опыт") + metrics([["Убийство", "+13 XP"], ["В голову", "+1 XP"], ["Помощь", "+5 XP"], ["Смерть", "−20 XP"]]),
         stats: statsView,
         hits: hitsView,
         ranks: ranksView,
@@ -3513,6 +3527,18 @@
           $("#wide").setAttribute("aria-pressed", String(!square));
           $("#square").setAttribute("aria-pressed", String(square));
         };
+      let awardTimeout;
+      $("#sampleXp").onclick = () => {
+        closeMenu();
+        self.xp += 14;
+        combat();
+        $("#awardPreview").hidden = !prefs.xpPopup;
+        $("#awardChat").hidden = !prefs.xpChat;
+        clearTimeout(awardTimeout);
+        awardTimeout = setTimeout(() => {
+          $("#awardPreview").hidden = $("#awardChat").hidden = true;
+        }, 2400);
+      };
       $("#simulate").onclick = () => {
         closeMenu();
         const r = rankInfo(self.xp),
