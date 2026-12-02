@@ -63,6 +63,7 @@ public class Ranks : BasePlugin
     private CHandle<CCSGameRulesProxy>? _rulesProxy;
     private int? _populationTick;
     private int _population;
+    private bool _populationIsExact;
     private int? _missingRulesTick;
 
     public readonly FakeConVar<bool> RanksEnable = new("css_lr_enable", "", true);
@@ -500,8 +501,9 @@ public class Ranks : BasePlugin
 
     private HookResult EventRoundStart(EventRoundStart @event, GameEventInfo info)
     {
-        var playerCount = PlayersCount;
-        if (Config.MinPlayers > playerCount && RanksEnable.Value)
+        if (!RanksEnable.Value || Config.MinPlayers <= 0) return HookResult.Continue;
+        var playerCount = CountPlayers();
+        if (Config.MinPlayers > playerCount)
         {
             PrintToChatAll(Localizer["NotEnoughPlayers", playerCount, Config.MinPlayers]);
         }
@@ -518,7 +520,8 @@ public class Ranks : BasePlugin
 
         if (!RanksEnable.Value || !IsLiveGame()) return HookResult.Continue;
         var players = Utilities.GetPlayers();
-        if (Config.MinPlayers > 0 && CountPlayers(players) < Config.MinPlayers) return HookResult.Continue;
+        if (Config.MinPlayers > 0 && CountPlayers(players, Config.MinPlayers) < Config.MinPlayers)
+            return HookResult.Continue;
 
         foreach (var player in players)
         {
@@ -882,7 +885,32 @@ public class Ranks : BasePlugin
         return input.ReplaceColorTags();
     }
 
-    private bool PopulationAllowsStats() => Config.MinPlayers <= 0 || PlayersCount >= Config.MinPlayers;
+    private bool PopulationAllowsStats()
+    {
+        var minimum = Config.MinPlayers;
+        if (minimum <= 0) return true;
+
+        var tick = Server.TickCount;
+        if (_populationTick == tick && (_populationIsExact || _population >= minimum))
+            return _population >= minimum;
+
+        var count = 0;
+        var capacity = Server.MaxPlayers;
+        for (var slot = 0; slot < capacity; slot++)
+        {
+            if (Utilities.GetPlayerFromSlot(slot) is not
+                { IsValid: true, Connected: PlayerConnectedState.PlayerConnected } player ||
+                !CountsTowardsPopulation(player)) continue;
+
+            if (++count < minimum) continue;
+
+            CachePopulation(tick, count, exact: false);
+            return true;
+        }
+
+        CachePopulation(tick, count, exact: true);
+        return false;
+    }
 
     private HookResult InvalidatePopulation()
     {
@@ -916,23 +944,36 @@ public class Ranks : BasePlugin
         return proxy.GameRules is { WarmupPeriod: false };
     }
 
-    private int PlayersCount => CountPlayers();
-
-    private int CountPlayers(List<CCSPlayerController>? players = null)
+    // Without a threshold, callers need an exact count for the round-start message.
+    private int CountPlayers(List<CCSPlayerController>? players = null, int? stopAt = null)
     {
         var tick = Server.TickCount;
-        if (_populationTick == tick) return _population;
+        if (_populationTick == tick && (_populationIsExact || _population >= stopAt))
+            return _population;
 
         var count = 0;
         foreach (var player in players ?? Utilities.GetPlayers())
         {
-            if (player is { IsBot: false, IsValid: true, TeamNum: not (0 or 1), PlayerPawn.Value.IsValid: true })
-                count++;
+            if (!CountsTowardsPopulation(player)) continue;
+            count++;
+            if (stopAt is not { } threshold || count < threshold) continue;
+
+            CachePopulation(tick, count, exact: false);
+            return count;
         }
 
-        _population = count;
-        _populationTick = tick;
+        CachePopulation(tick, count, exact: true);
         return count;
+    }
+
+    private static bool CountsTowardsPopulation(CCSPlayerController player) =>
+        player is { IsBot: false, IsValid: true, TeamNum: not (0 or 1), PlayerPawn.Value.IsValid: true };
+
+    private void CachePopulation(int tick, int count, bool exact)
+    {
+        _population = count;
+        _populationIsExact = exact;
+        _populationTick = tick;
     }
 
     internal readonly record struct PlayerIdentity(ulong SteamId, int? UserId, uint Handle);
