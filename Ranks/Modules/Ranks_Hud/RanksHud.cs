@@ -78,7 +78,17 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         if (api == null) return;
         try { hits = IRanksHitDetails.Capability.Get(); } catch (KeyNotFoundException) { }
         prefsPath = Path.Combine(ModuleDirectory, "preferences");
-        site = new(Config);
+        string? fileKey = null;
+        if (Config.UseApiKeyFile)
+        {
+            var keyPath = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "configs", "plugins", "Ranks_Hud", "hud-site.key"));
+            try { fileKey = File.ReadAllText(keyPath).Trim(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Logger.LogWarning("Could not read the Ranks HUD API key file.");
+            }
+        }
+        site = new(Config, fileKey);
         if (!site.Configured)
             Logger.LogWarning("Rank HUD website disabled. Check ServerId and environment variable {KeyVariable}", Config.ApiKeyEnvironment);
         Panorama.Init(this);

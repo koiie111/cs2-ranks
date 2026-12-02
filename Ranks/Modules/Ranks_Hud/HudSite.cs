@@ -13,6 +13,7 @@ public sealed class HudConfig : BasePluginConfig
     public string Website { get; set; } = "https://4ill.ru";
     public int ServerId { get; set; }
     public string ApiKeyEnvironment { get; set; } = "RANKS_HUD_API_KEY";
+    public bool UseApiKeyFile { get; set; }
     public bool Premier { get; set; }
     public bool ExternalPromotion { get; set; }
 }
@@ -39,10 +40,11 @@ internal sealed class SitePage
 
 internal sealed record SiteError(string? Message);
 
-internal sealed class HudSite(HudConfig config) : IDisposable
+internal sealed class HudSite(HudConfig config, string? fileKey = null) : IDisposable
 {
     private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(8) };
-    public bool Configured => config.ServerId > 0 && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(config.ApiKeyEnvironment));
+    private string? ApiKey => fileKey ?? Environment.GetEnvironmentVariable(config.ApiKeyEnvironment);
+    public bool Configured => config.ServerId > 0 && !string.IsNullOrEmpty(ApiKey);
     internal static JsonObject Screen(string screen) => new() { ["screen"] = screen };
 
     public async Task<SitePage> Read(ulong steam, string session, JsonObject query)
@@ -51,7 +53,7 @@ internal sealed class HudSite(HudConfig config) : IDisposable
         Uri endpoint = new(new Uri(config.Website), "/api/ranks-hud/v1/screen");
         if (endpoint.Scheme != "https" && !endpoint.IsLoopback) throw new InvalidOperationException("Для подключения сайта нужен HTTPS.");
         using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Environment.GetEnvironmentVariable(config.ApiKeyEnvironment));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ApiKey);
         request.Content = JsonContent.Create(new { schema_version = 1, server_id = config.ServerId, steam = steam.ToString(), session, query });
         using var response = await client.SendAsync(request).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
