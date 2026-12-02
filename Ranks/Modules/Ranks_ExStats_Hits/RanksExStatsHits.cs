@@ -1,4 +1,4 @@
-﻿using CounterStrikeSharp.API;
+using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Entities;
 using CounterStrikeSharp.API.Modules.Menu;
@@ -8,7 +8,7 @@ using RanksApi;
 
 namespace Ranks_ExStats_Hits;
 
-public class RanksExStatsHits : BasePlugin
+public class RanksExStatsHits : BasePlugin, IRanksHitDetails
 {
     public override string ModuleAuthor => "thesamefabius";
     public override string ModuleName => "[Ranks] ExStats Hits";
@@ -24,6 +24,26 @@ public class RanksExStatsHits : BasePlugin
     private Task _tableReady = Task.CompletedTask;
     private bool _unloaded;
     private IRanksApi? _api;
+
+    public override void Load(bool hotReload)
+        => CounterStrikeSharp.API.Core.Capabilities.Capabilities.RegisterPluginCapability(IRanksHitDetails.Capability, () => this);
+
+    public int[]? ReadHits(CCSPlayerController player)
+        => _connections.TryGetValue(player.Slot, out var steam) && steam.SteamId64 == player.SteamID &&
+            Hits.TryGetValue(player.Slot, out var h) ? [
+            h[HitData.HdHitHead], h[HitData.HdHitChest], h[HitData.HdHitBelly], h[HitData.HdHitLeftArm],
+            h[HitData.HdHitRightArm], h[HitData.HdHitLeftLeg], h[HitData.HdHitRightLeg], h[HitData.HdHitNeak],
+            h[HitData.HdDmgHealth], h[HitData.HdDmgArmor]] : null;
+
+    public Task<bool> ResetHits(CCSPlayerController player)
+    {
+        if (_databaseWork == null || !_connections.TryGetValue(player.Slot, out var steam) || steam.SteamId64 != player.SteamID)
+            return Task.FromResult(false);
+        _versions[player.Slot] = ++_generation;
+        var cleared = Enum.GetValues<HitData>().ToDictionary(key => key, _ => 0);
+        Hits[player.Slot] = cleared;
+        return _databaseWork.SaveConfirmed(steam.SteamId64, new SaveRequest(new(cleared), steam));
+    }
 
     public override void OnAllPluginsLoaded(bool hotReload)
     {
@@ -45,6 +65,7 @@ public class RanksExStatsHits : BasePlugin
         
         _api.CreatedMenu += OnCreatedMenu;
 
+
         if (hotReload)
             foreach (var player in Utilities.GetPlayers())
                 if (!player.IsBot && player.AuthorizedSteamID is { } steamId)
@@ -53,6 +74,7 @@ public class RanksExStatsHits : BasePlugin
 
     public override void Unload(bool hotReload)
     {
+
         if (_api != null) _api.CreatedMenu -= OnCreatedMenu;
         if (_databaseWork is not { } work) return;
         foreach (var slot in _connections.Keys.ToArray()) OnDisconnect(slot);

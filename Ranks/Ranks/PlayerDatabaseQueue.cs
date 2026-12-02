@@ -24,6 +24,28 @@ internal sealed class PlayerDatabaseQueue<TSave>(
 
     public void Save(ulong steamId, TSave snapshot) => Enqueue(steamId, new Work(snapshot, null));
 
+    // A non-coalescing write whose result belongs to this exact snapshot.
+    public Task<bool> SaveConfirmed(ulong steamId, TSave snapshot)
+    {
+        var result = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Run(steamId, async () =>
+        {
+            await _writers.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                await write(snapshot).ConfigureAwait(false);
+                result.TrySetResult(true);
+            }
+            catch (Exception error)
+            {
+                result.TrySetResult(false);
+                report(error);
+            }
+            finally { _writers.Release(); }
+        });
+        return result.Task;
+    }
+
     public void Run(ulong steamId, Func<Task> operation) => Enqueue(steamId, new Work(null, operation));
 
     private void Enqueue(ulong steamId, Work work)

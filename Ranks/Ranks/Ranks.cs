@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
 using CounterStrikeSharp.API;
@@ -22,7 +22,7 @@ using RanksApi;
 namespace Ranks;
 
 [MinimumApiVersion(210)]
-public class Ranks : BasePlugin
+public partial class Ranks : BasePlugin
 {
     public override string ModuleAuthor => "thesamefabius";
     public override string ModuleDescription => "Adds a rating system to the server";
@@ -72,6 +72,7 @@ public class Ranks : BasePlugin
     {
         RanksApi = new RanksApi(this);
         Capabilities.RegisterPluginCapability(IRanksApi.Capability, () => RanksApi);
+        Capabilities.RegisterPluginCapability(IRanksHudApi.Capability, () => this);
 
         Config = LoadConfig();
         _thresholds = new RankThresholds(Config.Ranks);
@@ -128,6 +129,7 @@ public class Ranks : BasePlugin
     {
         if (controller is not { IsValid: true }) return;
 
+        if (OpenScreen?.Invoke(controller, "stats") == true) return;
         var steamId = new SteamID(controller.SteamID);
         if (!Users.TryGetValue(steamId.SteamId64, out var user)) return;
         var identity = CapturePlayer(controller);
@@ -137,12 +139,11 @@ public class Ranks : BasePlugin
         _ = Task.Run(() => GetUserStats(identity, steamId, snapshot));
     }
 
-    [RequiresPermissions("@css/root")]
     [CommandHelper(1, "<username or #userid or @steamid> [exp (def. 0)]")]
     [ConsoleCommand("css_lr_giveexp")]
     public void OnCmdGiveExp(CCSPlayerController? player, CommandInfo info)
     {
-        var target = Utils.GetPlayer(info.GetArg(1));
+        var target = Utils.GetXpCommandTarget(info.GetArg(1));
 
         if (target == null)
         {
@@ -154,17 +155,22 @@ public class Ranks : BasePlugin
         if (info.ArgCount >= 3)
             exp = int.TryParse(info.GetArg(2), out var value) ? value : 0;
 
+        if (player != null)
+        {
+            if (exp <= 0 || RequestAdjustment?.Invoke(player, target, exp) != true)
+                ReplyToCommand(player, "Требуется подтверждение доступа куратора.");
+            return;
+        }
         RanksApi.GivePlayerExperience(target, exp);
         ReplyToCommand(player, Localizer["command.give_exp", exp, target.PlayerName]);
         ReplyToCommand(target, Localizer["command.target.give_exp", player?.PlayerName ?? "Console", exp]);
     }
 
-    [RequiresPermissions("@css/root")]
     [CommandHelper(1, "<username or #userid or @steamid> [exp (def. 0)]")]
     [ConsoleCommand("css_lr_takeexp")]
     public void OnCmdTakeExp(CCSPlayerController? player, CommandInfo info)
     {
-        var target = Utils.GetPlayer(info.GetArg(1));
+        var target = Utils.GetXpCommandTarget(info.GetArg(1));
 
         if (target == null)
         {
@@ -176,6 +182,12 @@ public class Ranks : BasePlugin
         if (info.ArgCount >= 3)
             exp = int.TryParse(info.GetArg(2), out var value) ? value : 0;
 
+        if (player != null)
+        {
+            if (exp <= 0 || RequestAdjustment?.Invoke(player, target, -exp) != true)
+                ReplyToCommand(player, "Требуется подтверждение доступа куратора.");
+            return;
+        }
         RanksApi.TakePlayerExperience(target, exp);
         ReplyToCommand(player, Localizer["command.take_exp", exp, target.PlayerName]);
         ReplyToCommand(target, Localizer["command.target.take_exp", player?.PlayerName ?? "Console", exp]);
@@ -199,7 +211,10 @@ public class Ranks : BasePlugin
 
     [ConsoleCommand("css_top")]
     public void OnCmdTop(CCSPlayerController? controller, CommandInfo command)
-        => QueueTopPlayers(controller);
+    {
+        if (controller != null && OpenScreen?.Invoke(controller, "leaders") == true) return;
+        QueueTopPlayers(controller);
+    }
 
     private void QueueTopPlayers(CCSPlayerController? controller)
     {
@@ -309,6 +324,7 @@ public class Ranks : BasePlugin
             if (user.value <= 0 && initPoints > 0)
                 user.value = initPoints;
             Users[steamId.SteamId64] = user;
+            Loaded?.Invoke(Utilities.GetPlayerFromSlot(slot)!);
         });
     }
     
@@ -348,15 +364,8 @@ public class Ranks : BasePlugin
         var playtime = pending ? TimeSpan.FromSeconds(save.SessionSeconds) : save.Playtime;
         var saved = await Database.UpdateUserStatsDb(save.SteamId, save.Snapshot, playtime, save.LastConnect,
             save.Table, replacePlaytime: pending).ConfigureAwait(false);
-        if (saved && pending && save.Reset is { } reset)
-        {
-            reset.Pending = false;
-            Server.NextFrame(() =>
-            {
-                if (!_unloaded && ResolvePlayer(reset.Player) is { } current)
-                    PrintToChat(current, Localizer["menu.reset.complete"]);
-            });
-        }
+        if (!saved) throw new IOException("Statistics snapshot was not persisted.");
+        if (pending && save.Reset is { } reset) reset.Pending = false;
     }
 
     private HookResult EventWeaponFire(EventWeaponFire @event, GameEventInfo info)
@@ -594,6 +603,14 @@ public class Ranks : BasePlugin
         {
             if (player == null) return;
 
+            if (OpenScreen?.Invoke(player, "home") == true) return;
+            OpenLegacyMenu(player);
+        });
+        AddCommand("css_lvllegacy", "Классическое меню рангов", (player, _) => { if (player != null) OpenLegacyMenu(player); });
+    }
+
+    private void OpenLegacyMenu(CCSPlayerController player)
+    {
             var title = Localizer["menu.title"];
             var menu = new CenterHtmlMenu(title, this);
             var ranksMenu = new CenterHtmlMenu(title, this);
@@ -608,7 +625,7 @@ public class Ranks : BasePlugin
 
                 subMenu.AddMenuOption(Localizer["menu.reset.yes"], (controller, _) =>
                 {
-                    ResetRank(controller);
+                    if (OpenScreen?.Invoke(controller, "reset") != true) Reset(controller);
                 });
 
                 subMenu.AddMenuOption(Localizer["menu.reset.no"],
@@ -627,10 +644,9 @@ public class Ranks : BasePlugin
 
             RanksApi.OnCreatedMenu(player, menu);
             menu.Open(player);
-        });
     }
     
-    private void ResetRank(CCSPlayerController player)
+    private void ResetRank(CCSPlayerController player, Action<bool> completed)
     {
         if (!player.IsValid || !_sessions.TryGetValue(player.Slot, out var session) ||
             session.SteamId.SteamId64 != player.SteamID || !Users.ContainsKey(player.SteamID)) return;
@@ -645,9 +661,49 @@ public class Ranks : BasePlugin
             name = player.PlayerName,
             value = initialExperience
         };
+        var before = Users[player.SteamID].value;
         Users[player.SteamID] = user;
-        _databaseWork!.Save(player.SteamID, CaptureSave(fresh, user, fresh.StartedAt,
+        Task<bool> hits;
+        try
+        {
+            IRanksHitDetails? details;
+            try { details = IRanksHitDetails.Capability.Get(); }
+            catch (KeyNotFoundException) { details = null; }
+            hits = details?.ResetHits(player) ?? Task.FromResult(true);
+        }
+        catch (Exception error)
+        {
+            Logger.LogError(error, "Could not reset hit statistics");
+            hits = Task.FromResult(false);
+        }
+        Resetting?.Invoke(player);
+        NotifyPoints(player, before, user.value);
+        Loaded?.Invoke(player);
+        var saved = _databaseWork!.SaveConfirmed(player.SteamID, CaptureSave(fresh, user, fresh.StartedAt,
             DateTimeOffset.UtcNow.ToUnixTimeSeconds(), table));
+        _ = CompleteReset(fresh.Reset!.Player, saved, hits, completed);
+    }
+
+    private async Task CompleteReset(PlayerIdentity identity, Task<bool> saved, Task<bool> hits, Action<bool> completed)
+    {
+        bool success;
+        try
+        {
+            var results = await Task.WhenAll(saved, hits).ConfigureAwait(false);
+            success = results.All(result => result);
+        }
+        catch (Exception error)
+        {
+            Logger.LogError(error, "Could not complete the full statistics reset");
+            success = false;
+        }
+        Server.NextFrame(() =>
+        {
+            if (_unloaded) return;
+            if (success && ResolvePlayer(identity) is { } current)
+                PrintToChat(current, Localizer["menu.reset.complete"]);
+            completed(success);
+        });
     }
 
     private void UpdateUserStatsLocal(CCSPlayerController? player, string? messageKey = null,
@@ -672,6 +728,7 @@ public class Ranks : BasePlugin
         string? messageArgument = null)
     {
         if (!RanksEnable.Value) return;
+        var before = user.value;
         var newExp = RanksApi.OnPlayerExperienceChanged(player, exp);
         exp = newExp ?? exp;
         user.value += exp;
@@ -700,8 +757,13 @@ public class Ranks : BasePlugin
             user.rank = rank.Level;
         }
 
+        NotifyPoints(player, before, user.value);
         var nextXp = rank.NextXp;
-        if (exp != 0 && Config.ShowExperienceMessages)
+        if (exp != 0 && GameplayAward is { } notify)
+        {
+            if (user.value != before) notify(player, user.value - before, messageKey, messageArgument);
+        }
+        else if (exp != 0 && Config.ShowExperienceMessages)
         {
             var msg = messageKey == null ? string.Empty : messageArgument == null
                 ? Localizer[messageKey].Value
@@ -799,7 +861,7 @@ public class Ranks : BasePlugin
             Prefix = "[ {BLUE}Ranks {DEFAULT}]",
             TeamKillAllowed = true,
             UseCommandWithoutPrefix = true,
-            ShowExperienceMessages = true,
+            ShowExperienceMessages = false,
             MinPlayers = 4,
             InitialExperiencePoints = 500,
             StatisticsResetEnabled = true,

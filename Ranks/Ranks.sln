@@ -12,6 +12,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ranks_FakeRank", "Modules\R
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ranks_Tag", "Modules\Ranks_Tag\Ranks_Tag.csproj", "{37E0B055-3D79-4989-B8E3-419D274539A3}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{CA253913-39DE-BFD0-C9A3-4B7EC6FBDF17}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ranks_Hud", "Modules\Ranks_Hud\Ranks_Hud.csproj", "{F051518F-4156-4E05-9935-BA2DD9B25D49}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,5 +46,15 @@ Global
 		{37E0B055-3D79-4989-B8E3-419D274539A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{37E0B055-3D79-4989-B8E3-419D274539A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{37E0B055-3D79-4989-B8E3-419D274539A3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F051518F-4156-4E05-9935-BA2DD9B25D49}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F051518F-4156-4E05-9935-BA2DD9B25D49}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F051518F-4156-4E05-9935-BA2DD9B25D49}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F051518F-4156-4E05-9935-BA2DD9B25D49}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F051518F-4156-4E05-9935-BA2DD9B25D49} = {CA253913-39DE-BFD0-C9A3-4B7EC6FBDF17}
 	EndGlobalSection
 EndGlobal

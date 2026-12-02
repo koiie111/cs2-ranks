@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Entities;
@@ -57,6 +57,17 @@ public static class Utils
              u.AuthorizedSteamID.AccountId.ToString().Equals(steamId)));
     }
     
+    // XP commands document #userid. Keep the older #slot resolver unchanged for other callers.
+    public static CCSPlayerController? GetXpCommandTarget(string input)
+    {
+        if (!input.StartsWith('#')) return GetPlayer(input);
+        if (!int.TryParse(input.AsSpan(1), out var userId) || userId < 0) return null;
+        return SelectByUserId(Utilities.GetPlayers(), userId, static player => player.UserId);
+    }
+
+    internal static T? SelectByUserId<T>(IEnumerable<T> players, int requested, Func<T, int?> readUserId)
+        where T : class => players.FirstOrDefault(player => readUserId(player) == requested);
+
     public static CCSPlayerController? GetPlayer(string input)
     {
         var players = Utilities.GetPlayers();

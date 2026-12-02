@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Menu;
 using RanksApi;
@@ -50,21 +50,27 @@ public class RanksApi : IRanksApi
     {
         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
 
+        var before = user.value;
         user.value = exp;
+        _ranks.NotifyPoints(player, before, user.value);
     }
 
     public void GivePlayerExperience(CCSPlayerController player, int exp)
     {
         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
 
+        var before = user.value;
         user.value += exp;
+        _ranks.NotifyPoints(player, before, user.value);
     }
 
     public void TakePlayerExperience(CCSPlayerController player, int exp)
     {
         if (!_ranks.Users.TryGetValue(player.SteamID, out var user)) return;
 
+        var before = user.value;
         user.value -= exp;
+        _ranks.NotifyPoints(player, before, user.value);
     }
 
     public void PrintToChat(CCSPlayerController player, string message)

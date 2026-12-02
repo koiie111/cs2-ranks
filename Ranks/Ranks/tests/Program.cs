@@ -39,6 +39,38 @@ if (first.Playtime.TotalSeconds != 5 || second.Playtime.TotalSeconds != 6 ||
     Ranks.Ranks.CombineSaves(first, second)?.Playtime.TotalSeconds != 11 ||
     Ranks.Ranks.CombineSaves(second, resetSave) != null)
     throw new InvalidOperationException("Fractional timer drift or coalescing across a reset");
+// Applied notifications do no work when no HUD is subscribed.
+var notifications = (Ranks.Ranks)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Ranks.Ranks));
+var fakePlayer = (CounterStrikeSharp.API.Core.CCSPlayerController)
+    System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(CounterStrikeSharp.API.Core.CCSPlayerController));
+for (var index = 0; index < 1000; index++) notifications.NotifyPoints(fakePlayer, index, index + 1);
+var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+for (var index = 0; index < 100000; index++) notifications.NotifyPoints(fakePlayer, index, index + 1);
+if (GC.GetAllocatedBytesForCurrentThread() != allocatedBefore)
+    throw new InvalidOperationException("Closed HUD applied notification allocated");
+var applied = new List<(int Before, int After)>();
+notifications.PointsChanged += (_, before, after) => applied.Add((before, after));
+notifications.NotifyPoints(fakePlayer, 100, 100);
+notifications.NotifyPoints(fakePlayer, 100, 42);
+if (!applied.SequenceEqual(new[] { (100, 42) }))
+    throw new InvalidOperationException("Applied XP notification did not report the final change exactly once");
+var exposed = new RankThresholds(new Dictionary<string, int> { ["first"] = 0, ["second"] = 100 });
+if (!exposed.Values.SequenceEqual(new[] { (0, "first", 1), (100, "second", 2) }) ||
+    exposed.Values is (int Required, string Name, int Level)[])
+    throw new InvalidOperationException("HUD thresholds differ from rank lookup or expose a mutable array");
+Console.WriteLine("Applied XP notifications, zero closed-HUD allocations and read-only thresholds passed.");
+var commandTargets = new[] {
+    new { Slot = 2, UserId = (int?)17 },
+    new { Slot = 17, UserId = (int?)99 },
+    new { Slot = 5, UserId = (int?)0 },
+    new { Slot = 99, UserId = (int?)null }
+};
+if (Utils.SelectByUserId(commandTargets, 17, target => target.UserId)?.Slot != 2 ||
+    Utils.SelectByUserId(commandTargets, 99, target => target.UserId)?.Slot != 17 ||
+    Utils.SelectByUserId(commandTargets, 0, target => target.UserId)?.Slot != 5 ||
+    Utils.SelectByUserId(commandTargets, 2, target => target.UserId) != null)
+    throw new InvalidOperationException("XP command #userid resolved a slot or an absent ID");
+Console.WriteLine("XP target selection uses userid rather than slot, including reconnect-shaped mismatches.");
 await DatabaseQueueChecks.Run();
 var config = GenerateRanks(25);
 var thresholds = new RankThresholds(config);
@@ -54,7 +86,8 @@ foreach (var players in new[] { 0, 1, 24, 48 })
 
 if (args is ["--database"])
 {
-    const string connectionString = "Server=127.0.0.1;Port=43316;Database=ranks_perf_check;User ID=root;Connection Timeout=2";
+    var connectionString = Environment.GetEnvironmentVariable("RANKS_CHECKS_MYSQL") ??
+        "Server=127.0.0.1;Port=43316;Database=ranks_perf_check;User ID=root;Connection Timeout=2";
     var table = $"checks_{Guid.NewGuid():N}";
     var plugin = (Ranks.Ranks)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Ranks.Ranks));
     plugin.Config = new Config { TableName = table, Prefix = "", InitialExperiencePoints = 42 };

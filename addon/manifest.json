@@ -1,0 +1,255 @@
+{
+  "revision": "ranks-hud-v1-leaderboard-review",
+  "files": [
+    {
+      "source": "materials/ranks_hud/nav_admin.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_admin.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_prefs.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_prefs.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_leaders.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_leaders.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_stats.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_stats.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/nav_stack.vtex",
+      "compiled_uri": "materials/ranks_hud/nav_stack.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive1.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive1.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive10.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive10.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive11.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive11.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive12.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive12.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive13.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive13.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive14.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive14.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive15.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive15.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive16.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive16.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive17.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive17.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive18.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive18.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive2.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive2.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive3.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive3.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive4.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive4.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive5.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive5.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive6.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive6.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive7.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive7.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive8.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive8.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/competitive9.vtex",
+      "compiled_uri": "materials/ranks_hud/competitive9.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/premier0.vtex",
+      "compiled_uri": "materials/ranks_hud/premier0.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/premier10.vtex",
+      "compiled_uri": "materials/ranks_hud/premier10.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/premier15.vtex",
+      "compiled_uri": "materials/ranks_hud/premier15.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/premier20.vtex",
+      "compiled_uri": "materials/ranks_hud/premier20.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/premier25.vtex",
+      "compiled_uri": "materials/ranks_hud/premier25.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/premier30.vtex",
+      "compiled_uri": "materials/ranks_hud/premier30.vtex_c"
+    },
+    {
+      "source": "materials/ranks_hud/premier5.vtex",
+      "compiled_uri": "materials/ranks_hud/premier5.vtex_c"
+    },
+    {
+      "source": "panorama/layout/custom_game/ranks_menu.xml",
+      "compiled_uri": "panorama/layout/custom_game/ranks_menu.vxml_c"
+    },
+    {
+      "source": "panorama/layout/custom_game/ranks_progress.xml",
+      "compiled_uri": "panorama/layout/custom_game/ranks_progress.vxml_c"
+    },
+    {
+      "source": "panorama/layout/custom_game/ranks_promotion.xml",
+      "compiled_uri": "panorama/layout/custom_game/ranks_promotion.vxml_c"
+    },
+    {
+      "source": "panorama/styles/custom_game/ranks_hud.css",
+      "compiled_uri": "panorama/styles/custom_game/ranks_hud.vcss_c"
+    },
+    {
+      "source": "panorama/layout/custom_game/ranks_award.xml",
+      "compiled_uri": "panorama/layout/custom_game/ranks_award.vxml_c"
+    }
+  ],
+  "layout_ids": {
+    "ranks_menu": [
+      "RanksMenu",
+      "RanksWindow",
+      "RanksHeader",
+      "ranks_x",
+      "RanksHome",
+      "ranks_ladder",
+      "HeroIcon",
+      "RanksHeroData",
+      "HeroFillTrack",
+      "HeroFill",
+      "RanksDecay",
+      "RanksCards",
+      "ranks_stats",
+      "ranks_leaders",
+      "ranks_prefs",
+      "ranks_info",
+      "ranks_admin",
+      "RanksPage",
+      "PageDescription",
+      "GuideSeason",
+      "GuideDates",
+      "GuideMeta",
+      "GuideGain",
+      "GuideGain0",
+      "GuideGain1",
+      "GuideGain2",
+      "GuideGain3",
+      "GuideGain4",
+      "GuideLoss",
+      "GuideLoss0",
+      "GuideLoss1",
+      "GuideLoss2",
+      "GuideLoss3",
+      "GuideLoss4",
+      "GuideConditions",
+      "Metrics",
+      "MetricLine0",
+      "Metric0",
+      "Metric1",
+      "Metric2",
+      "MetricLine1",
+      "Metric3",
+      "Metric4",
+      "Metric5",
+      "MetricLine2",
+      "Metric6",
+      "Metric7",
+      "Metric8",
+      "MetricLine3",
+      "Metric9",
+      "Metric10",
+      "Metric11",
+      "BoardTop",
+      "board_mode",
+      "board_period",
+      "board_tools",
+      "board_pod0",
+      "PodIcon0",
+      "board_pod1",
+      "PodIcon1",
+      "board_pod2",
+      "PodIcon2",
+      "ranks_row0",
+      "RowIcon0",
+      "ranks_row1",
+      "RowIcon1",
+      "ranks_row2",
+      "RowIcon2",
+      "ranks_row3",
+      "RowIcon3",
+      "ranks_row4",
+      "RowIcon4",
+      "ranks_row5",
+      "RowIcon5",
+      "ranks_row6",
+      "RowIcon6",
+      "ranks_row7",
+      "RowIcon7",
+      "ranks_row8",
+      "RowIcon8",
+      "ranks_row9",
+      "RowIcon9",
+      "board_self",
+      "ranks_cancel",
+      "ranks_commit",
+      "RanksFooter",
+      "ranks_back",
+      "ranks_prev",
+      "PageNumber",
+      "ranks_next",
+      "ranks_play"
+    ],
+    "ranks_progress": [
+      "RanksProgress",
+      "ProgressIcon",
+      "ProgressText",
+      "ProgressFillTrack",
+      "ProgressFill"
+    ],
+    "ranks_promotion": [
+      "RanksPromotion",
+      "PromotionIcon",
+      "PromotionText"
+    ],
+    "ranks_award": [
+      "RanksAward"
+    ]
+  }
+}

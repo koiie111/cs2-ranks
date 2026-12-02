@@ -1,0 +1,18 @@
+--- a/source/Deathmatch/DmPanorama.cs
++++ b/source/Deathmatch/DmPanorama.cs
+@@ -266,6 +266,15 @@
+         int rank = Array.FindLastIndex(DmThresholds, threshold => threshold <= points);
+         bool promoted = dmPreviousRanks.TryGetValue(player.Slot, out int previous) && rank > previous;
+         dmPreviousRanks[player.Slot] = rank;
++        // The HUD owns both showing a toast and the player preference to suppress it.
++        IRanksPromotionOwner? owner=null;
++        try { owner=IRanksPromotionOwner.Capability.Get(); } catch (KeyNotFoundException) { }
++        if (owner?.OwnsPromotions(player)==true)
++        {
++            if(dmPromotion.IsOpenFor(player)) dmPromotion.Close(player);
++            dmPromotions.Remove(player.Slot);
++            return;
++        }
+         if (!promoted)
+             return;
+ 

@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-01",
+  "environment": {
+    "host": "isolated Windows CS2 dedicated",
+    "css": 374,
+    "runtime": ".NET 10",
+    "database": null,
+    "controller": "one synthetic native bot controller; fixture assigns synthetic Steam ID, clears fake-client flag and seeds in-memory Core session/user",
+    "preference": "production SavePreferences invoked by fixture",
+    "xp": "legacy IRanksApi.SetPlayerExperience test events"
+  },
+  "capabilities": {
+    "status": "passed",
+    "state": {
+      "points": 9,
+      "pointsEvents": 0,
+      "dmRank": 0,
+      "owner": true,
+      "hudToast": false,
+      "dmToast": false,
+      "dmCapability": true,
+      "dmPanelReady": true,
+      "hudPanelReady": true,
+      "syntheticController": true,
+      "eligibleSession": true,
+      "eligibleActive": false,
+      "selfCombat": false,
+      "activeHumanCombatOnly": true,
+      "minPlayers": 4
+    }
+  },
+  "hud_owns_promotion": {
+    "status": "passed",
+    "event": "9 -> 10",
+    "state": {
+      "points": 10,
+      "pointsEvents": 1,
+      "dmRank": 1,
+      "owner": true,
+      "hudToast": true,
+      "dmToast": false,
+      "dmCapability": true,
+      "dmPanelReady": true,
+      "hudPanelReady": true,
+      "syntheticController": true,
+      "eligibleSession": true,
+      "eligibleActive": false,
+      "selfCombat": false,
+      "activeHumanCombatOnly": true,
+      "minPlayers": 4
+    }
+  },
+  "player_disables_promotion": {
+    "status": "passed",
+    "event": "24 -> 25; production preference false",
+    "state": {
+      "points": 25,
+      "pointsEvents": 3,
+      "dmRank": 2,
+      "owner": true,
+      "hudToast": false,
+      "dmToast": false,
+      "dmCapability": true,
+      "dmPanelReady": true,
+      "hudPanelReady": true,
+      "syntheticController": true,
+      "eligibleSession": true,
+      "eligibleActive": false,
+      "selfCombat": false,
+      "activeHumanCombatOnly": true,
+      "minPlayers": 4
+    }
+  },
+  "fallback_after_unload": {
+    "status": "blocked_by_harness",
+    "reason": "CSS returned Could not unload plugin Ranks_Hud; production Unload was not reached",
+    "observed": {
+      "points": 50,
+      "pointsEvents": 5,
+      "dmRank": 3,
+      "owner": true,
+      "hudToast": false,
+      "dmToast": false,
+      "dmCapability": true,
+      "dmPanelReady": true,
+      "hudPanelReady": true,
+      "syntheticController": true,
+      "eligibleSession": true,
+      "eligibleActive": false,
+      "selfCombat": false,
+      "activeHumanCombatOnly": true,
+      "minPlayers": 4
+    }
+  },
+  "limits": [
+    "No real Steam join or database load was tested.",
+    "IsOpenFor reports server-side native handle visibility; there was no rendering client or visual single-toast proof.",
+    "No four-human PvP or DM XP award integration was tested; existing special CoreChecks cover eligibility/playtime/progressive rules.",
+    "No native fallback assertion is claimed."
+  ],
+  "cleanup": {
+    "dedicated_pid": 50700,
+    "stopped": true,
+    "udp_27996_free": true,
+    "tcp_43318_free": true,
+    "ordinary_files_restored": true,
+    "parent_http_fixture_43319_not_stopped_by_this_agent": true
+  }
+}
