@@ -137,57 +137,57 @@
           </Panel>
           <Panel id="Metrics" class="Stack Hide" hittest="false">
             <Panel id="MetricLine0" class="MetricLine Hide" hittest="false">
-              <Panel class="Metric First" hittest="false">
+              <Panel id="Metric0" class="Metric First Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey0}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue0}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric1" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey1}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue1}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric2" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey2}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue2}" hittest="false" />
               </Panel>
             </Panel>
             <Panel id="MetricLine1" class="MetricLine Hide" hittest="false">
-              <Panel class="Metric First" hittest="false">
+              <Panel id="Metric3" class="Metric First Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey3}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue3}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric4" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey4}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue4}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric5" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey5}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue5}" hittest="false" />
               </Panel>
             </Panel>
             <Panel id="MetricLine2" class="MetricLine Hide" hittest="false">
-              <Panel class="Metric First" hittest="false">
+              <Panel id="Metric6" class="Metric First Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey6}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue6}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric7" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey7}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue7}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric8" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey8}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue8}" hittest="false" />
               </Panel>
             </Panel>
             <Panel id="MetricLine3" class="MetricLine Hide" hittest="false">
-              <Panel class="Metric First" hittest="false">
+              <Panel id="Metric9" class="Metric First Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey9}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue9}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric10" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey10}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue10}" hittest="false" />
               </Panel>
-              <Panel class="Metric" hittest="false">
+              <Panel id="Metric11" class="Metric Hide" hittest="false">
                 <Label class="Small" text="{s:metricKey11}" hittest="false" />
                 <Label class="MetricValue" text="{s:metricValue11}" hittest="false" />
               </Panel>
@@ -203,7 +203,7 @@
                 <Label class="Text" text="{s:filterperiod}" hittest="false" />
                 <Label class="EndChevron" text="⌄" hittest="false" />
               </Button>
-              <Button id="board_tools" class="Filter">
+              <Button id="board_tools" class="Filter Hide">
                 <Label class="Text" text="{s:filtertools}" hittest="false" />
                 <Label class="EndChevron" text="⌄" hittest="false" />
               </Button>

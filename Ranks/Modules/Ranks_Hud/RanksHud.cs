@@ -23,14 +23,15 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         public bool XpChat { get; init; }
         public bool XpPopup { get; init; }
     }
-    private sealed record Row(string Text, Action? Click = null, string? Icon = null, string? Rating = null, bool Confirm = false, SiteRow? Source = null, bool? Switch = null);
+    private sealed record Row(string Text, Action? Click = null, string? Icon = null, string? Rating = null, bool Confirm = false, SiteRow? Source = null, bool? Switch = null, bool Danger = false);
     private sealed class Viewer(CCSPlayerController player)
     {
         public readonly int Slot = player.Slot;
         public readonly ulong Steam = player.SteamID;
         public string Session = Guid.NewGuid().ToString("N");
         public string Screen = "";
-        public string Standing = "Место в рейтинге";
+        public string Standing = "—";
+        public RankSnapshot? LastStats;
         public Settings Prefs = new();
         public bool PrefsReady, PendingPaint, FounderOpened, Busy, ResetInProgress;
         public SitePage? Context;
@@ -283,6 +284,7 @@ public sealed partial class RanksHud : BasePlugin, IPluginConfig<HudConfig>, IRa
         if (e.Action == PanelAction.Close)
         {
             v.Version++; v.Screen = ""; v.Rows.Clear(); v.Back.Clear(); v.Controls.Clear(); v.Busy = false;
+            v.ConfirmAction = null;
             if (running && v.Prefs.Progress) ShowBar(p, v);
             return;
         }

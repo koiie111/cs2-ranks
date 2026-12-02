@@ -79,7 +79,12 @@ public sealed partial class RanksHud
                 }
                 else if (!string.IsNullOrEmpty(row.Link) && site.Link(row.Link) is { } url)
                 {
-                    current.PrintToChat(" [Рейтинг] " + url);
+                    v.Back.Push(() => Remote(current, v, query));
+                    Page(current, v, "link", row.Label, url, new Row("Отправить ссылку в личный чат", () =>
+                    {
+                        current.PrintToChat(" [Рейтинг] " + url);
+                        Text(menu, current, v, "description", url + "\nСсылка отправлена в личный чат.");
+                    }));
                 }
                 else if (row.Label.Length > 50)
                 {
@@ -146,7 +151,6 @@ public sealed partial class RanksHud
         Page(p, v, "admin", "Управление", "Проверяем права…");
         Request(v, HudSite.Screen("authorize"), (current, data) =>
         {
-            v.Context = data;
             if (data.Level < 4) { Page(current, v, "admin", "Доступ закрыт", "Управление опытом доступно кураторам и выше."); return; }
             var rows = new List<Row>();
             if (data.CanMutate) rows.Add(new("Опыт игроков", () => { v.Back.Push(() => Admin(current, v)); Targets(current, v, ""); }));

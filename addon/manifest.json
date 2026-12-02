@@ -1,5 +1,5 @@
 {
-  "revision": "ranks-hud-v1-award-guide",
+  "revision": "ranks-hud-v1-ui-review",
   "files": [
     {
       "source": "materials/ranks_hud/nav_admin.vtex",
@@ -181,9 +181,21 @@
       "GuideConditions",
       "Metrics",
       "MetricLine0",
+      "Metric0",
+      "Metric1",
+      "Metric2",
       "MetricLine1",
+      "Metric3",
+      "Metric4",
+      "Metric5",
       "MetricLine2",
+      "Metric6",
+      "Metric7",
+      "Metric8",
       "MetricLine3",
+      "Metric9",
+      "Metric10",
+      "Metric11",
       "BoardTop",
       "board_mode",
       "board_period",

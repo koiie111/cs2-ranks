@@ -92,6 +92,9 @@ Label { font-family:Arial; color:#f1f3ed; font-size:19px; text-overflow:ellipsis
 .Promotion { align:center top; margin-top:12%; } #PromotionText { margin-left:14px; vertical-align:center; }
 .Accent { color:#d8fa83; font-size:16px; }
 Button:hover { brightness:1.18; }
+.Row.readOnly:hover { brightness:1; }
+.Row.danger { background-color:#302725; border-color:#694842; }
+.Row.danger .RowText { color:#efb6a5; }
 .nav-stack { background-image:url("s2r://materials/ranks_hud/nav_stack.vtex"); }
 .nav-stats { background-image:url("s2r://materials/ranks_hud/nav_stats.vtex"); }
 .nav-leaders { background-image:url("s2r://materials/ranks_hud/nav_leaders.vtex"); }

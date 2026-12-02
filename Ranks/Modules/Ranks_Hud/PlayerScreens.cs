@@ -25,7 +25,7 @@ public sealed partial class RanksHud
         if (Premier(v))
         {
             int tier = Math.Clamp(xp / 5000, 0, 6);
-            return (tier, tier * 5000, tier == 6 ? null : (tier + 1) * 5000, "Premier", "premier" + (tier * 5));
+            return (tier, tier * 5000, tier == 6 ? null : (tier + 1) * 5000, "Рейтинг Premier", "premier" + (tier * 5));
         }
         var ranks = api.Thresholds;
         int left = 0, right = ranks.Count;
@@ -47,7 +47,17 @@ public sealed partial class RanksHud
             Text(menu, p, v, "decay", eligible ? MonthlyNotice : "");
             Show(p, v, "RanksDecay", eligible);
         }
-        if (stats == null) return;
+        if (stats == null)
+        {
+            Text(panel, p, v, "points", "");
+            Text(panel, p, v, "remaining", "Данные игрока загружаются…");
+            Text(panel, p, v, "rankName", "");
+            Text(panel, p, v, prefix + "IconRating", "");
+            Variant(panel, p, v, prefix + "Icon", "");
+            Variant(panel, p, v, prefix + "Fill", "step-0");
+            if (panel == menu) Text(menu, p, v, "xpLeft", "");
+            return;
+        }
         var rank = Rank(v, stats.Points);
         bool premier = Premier(v);
         string unit = premier ? "" : " XP";
@@ -121,6 +131,7 @@ public sealed partial class RanksHud
     private void Begin(CCSPlayerController p, Viewer v, string screen)
     {
         v.Version++; v.Screen = screen; v.Page = 0; v.Rows.Clear(); v.Busy = false; v.ConfirmAction=null;
+        v.LastStats = null;
         v.Controls.Clear();
         foreach (var id in new[] { "ranks_commit", "ranks_cancel", "Metrics", "BoardTop", "board_self", "PageNumber" })
             Show(p, v, id, false);
@@ -151,8 +162,11 @@ public sealed partial class RanksHud
     }
     private void DrawRows(CCSPlayerController p, Viewer v)
     {
+        int pages = Math.Max(1, (v.Rows.Count + 9) / 10);
         Show(p, v, "ranks_prev", v.Page > 0);
-        Show(p, v, "ranks_next", (v.Page + 1) * 10 < v.Rows.Count);
+        Show(p, v, "ranks_next", v.Page + 1 < pages);
+        Show(p, v, "PageNumber", pages > 1);
+        if (pages > 1) Text(menu, p, v, "pageNumber", $"{v.Page + 1} / {pages}");
         for (int i = 0; i < 10; i++)
         {
             int index = v.Page * 10 + i;
@@ -163,7 +177,8 @@ public sealed partial class RanksHud
             string id = "ranks_row" + i;
             var entry = row.Source?.Entry;
             Variant(menu, p, v, id, entry != null ? (entry.Mine ? "ownBoardRow" : "boardRow")
-                : row.Switch is bool enabled ? (enabled ? "switchOn" : "switchOff") : "");
+                : row.Switch is bool enabled ? (enabled ? "switchOn" : "switchOff")
+                : row.Danger ? "danger" : row.Click == null ? "readOnly" : "");
             if (entry != null) {
                 Text(menu, p, v, "place" + i, entry.Place);
                 Text(menu, p, v, "name" + i, entry.Name + (entry.Mine ? " · Вы" : ""));
@@ -217,46 +232,66 @@ public sealed partial class RanksHud
     }
     private void Stats(CCSPlayerController p, Viewer v)
     {
-        DrawStats(p,v);
-        if (!site.Configured) return;
-        Request(v,HudSite.Screen("standing"),(current,data)=>{
-            v.Standing=data.Population is int total
-                ? (data.Place is int place ? "Место #"+N(place)+" из "+N(total) : "Вне рейтинга · игроков "+N(total))
-                : "Место в рейтинге";
-            DrawStats(current,v);
-        },quiet:true);
+        v.Standing = site.Configured ? "Загрузка…" : "—";
+        Page(p, v, "stats", "Моя статистика", "Данные игрока загружаются…");
+        DrawStats(p, v);
+        if (site.Configured) Request(v, HudSite.Screen("standing"), (current, data) =>
+        {
+            v.Standing = data.Place is int place && data.Population is int total ? $"#{N(place)} / {N(total)}" : "Вне рейтинга";
+            if (v.LastStats != null) Text(menu, current, v, "metricValue1", v.Standing);
+        }, unavailable: () =>
+        {
+            v.Standing = "Недоступно";
+            if (Resolve(v) is { } current && v.LastStats != null) Text(menu, current, v, "metricValue1", v.Standing);
+        });
     }
     private void DrawStats(CCSPlayerController p, Viewer v)
     {
-        if (api.Read(p) is not { } s) { Page(p, v, "stats", "Моя статистика", "Данные игрока загружаются."); return; }
-        var rank = Rank(v, s.Points);
-        var rows = new List<Row>{
-            new(v.Standing, () => { v.Back.Push(() => Stats(p, v)); Remote(p, v, HudSite.Screen("self")); })
-        };
-        if (hits?.ReadHits(p) is { } detail) rows.Add(new("Попадания и урон", () =>
+        if (api.Read(p) is not { } s) return;
+        var old = v.LastStats;
+        v.LastStats = s;
+        if (old == null)
         {
-            v.Back.Push(() => Stats(p, v));
-            string[] names = ["Голова", "Грудь", "Живот", "Левая рука", "Правая рука", "Левая нога", "Правая нога", "Шея", "Урон здоровью", "Урон броне"];
-            Page(p, v, "hits", "Попадания и урон", "", names.Zip(detail, (name, num) => new Row(name + "  ·  " + N(num))).ToArray());
-        }));
-        if (api.ResetEnabled) rows.Add(new("Полный сброс статистики", () => { v.Back.Push(() => Stats(p, v)); ResetPage(p, v); }));
-        if (v.Screen=="stats") {
-            v.Rows.Clear(); v.Rows.AddRange(rows);
-            DrawRows(p,v);
-        } else Page(p, v, "stats", "Моя статистика", rank.Name, rows.ToArray());
-        Text(menu, p, v, "description", rank.Name);
-        Metrics(p, v,
-            ("Опыт", N(s.Points) + " XP"), ("Следующий порог", rank.Next is int next ? N(next) : "Высшее звание"),
-            ("До повышения", rank.Next is int upper ? N(upper - s.Points) : "—"),
-            ("Выстрелы", N(s.Shots)), ("Попадания", N(s.Hits)), ("Убийства", N(s.Kills)),
-            ("Смерти", N(s.Deaths)), ("Помощь", N(s.Assists)), ("В голову", N(s.Headshots) + " · " + (s.Kills == 0 ? 0 : Math.Round(100d*s.Headshots/s.Kills)) + "%"),
-            ("K/D", ((double)s.Kills/Math.Max(1,s.Deaths)).ToString("0.00",Russian)),
-            ("Победы / поражения", N(s.Wins) + " / " + N(s.Losses)), ("Время игры", N(s.Seconds/3600) + " ч " + s.Seconds/60%60 + " мин"));
+            if (hits != null) v.Rows.Add(new("Попадания и урон", () => HitDetails(p, v)));
+            if (api.ResetEnabled) v.Rows.Add(new("Полный сброс статистики", () => { v.Back.Push(() => Stats(p, v)); ResetPage(p, v); }, Danger: true));
+            DrawRows(p, v);
+            Metrics(p, v, ("Опыт", ""), ("Место на сервере", v.Standing), ("До повышения", ""),
+                ("Выстрелы", ""), ("Попадания", ""), ("Убийства", ""), ("Смерти", ""), ("Помощь", ""),
+                ("В голову", ""), ("K/D", ""), ("Победы / поражения", ""), ("В игре", ""));
+        }
+        if (old?.Points != s.Points)
+        {
+            var rank = Rank(v, s.Points);
+            Text(menu, p, v, "description", rank.Name);
+            Text(menu, p, v, "metricValue0", N(s.Points));
+            Text(menu, p, v, "metricValue2", rank.Next is int upper ? N(upper - s.Points) : "Высшее звание");
+        }
+        if (old?.Shots != s.Shots) Text(menu, p, v, "metricValue3", N(s.Shots));
+        if (old?.Hits != s.Hits) Text(menu, p, v, "metricValue4", N(s.Hits));
+        if (old?.Kills != s.Kills) Text(menu, p, v, "metricValue5", N(s.Kills));
+        if (old?.Deaths != s.Deaths) Text(menu, p, v, "metricValue6", N(s.Deaths));
+        if (old?.Assists != s.Assists) Text(menu, p, v, "metricValue7", N(s.Assists));
+        if (old?.Headshots != s.Headshots || old.Kills != s.Kills)
+            Text(menu, p, v, "metricValue8", N(s.Headshots) + " · " + (s.Kills == 0 ? 0 : Math.Round(100d * s.Headshots / s.Kills)) + "%");
+        if (old?.Kills != s.Kills || old.Deaths != s.Deaths)
+            Text(menu, p, v, "metricValue9", ((double)s.Kills / Math.Max(1, s.Deaths)).ToString("0.00", Russian));
+        if (old?.Wins != s.Wins || old.Losses != s.Losses) Text(menu, p, v, "metricValue10", N(s.Wins) + " / " + N(s.Losses));
+        if (old?.Seconds / 60 != s.Seconds / 60) Text(menu, p, v, "metricValue11", N(s.Seconds / 3600) + " ч " + s.Seconds / 60 % 60 + " мин");
+    }
+    private void HitDetails(CCSPlayerController p, Viewer v)
+    {
+        v.Back.Push(() => Stats(p, v));
+        var detail = hits?.ReadHits(p);
+        Page(p, v, "hits", "Попадания и урон", detail == null ? "Данные о попаданиях пока недоступны." : "");
+        if (detail == null) return;
+        string[] names = ["Голова", "Грудь", "Живот", "Левая рука", "Правая рука", "Левая нога", "Правая нога", "Шея", "Урон здоровью", "Урон броне"];
+        Metrics(p, v, names.Zip(detail, (name, num) => (name, N(num))).ToArray());
     }
     private void Metrics(CCSPlayerController p, Viewer v, params (string Key, string Value)[] items)
     {
         Show(p, v, "Metrics", true);
         for (int line = 0; line < 4; line++) Show(p, v, "MetricLine" + line, line * 3 < items.Length);
+        for (int i = 0; i < 12; i++) Show(p, v, "Metric" + i, i < items.Length);
         for (int i = 0; i < items.Length; i++)
         {
             Text(menu, p, v, "metricKey" + i, items[i].Key);
@@ -292,7 +327,7 @@ public sealed partial class RanksHud
         if (api.ResetEnabled) rows.Add(new("Полный сброс статистики", () => {
             v.Back.Push(() => Preferences(p, v));
             ResetPage(p, v);
-        }));
+        }, Danger: true));
         Page(p, v, "prefs", "Настройки", v.PrefsReady ? "" : "Загрузка настроек…", rows.ToArray());
     }
 }

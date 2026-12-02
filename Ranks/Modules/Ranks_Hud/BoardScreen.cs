@@ -15,6 +15,7 @@ public sealed partial class RanksHud
         Text(menu, p, v, "filtermode", board.Mode);
         Text(menu, p, v, "filterperiod", board.Period);
         Text(menu, p, v, "filtertools", "Поиск и фильтры");
+        Show(p, v, "board_tools", tools?.Click != null);
 
         void Pick(string screen)
         {
@@ -56,11 +57,11 @@ public sealed partial class RanksHud
         }
         foreach (var (id, offset) in new[] { ("ranks_prev", -1), ("ranks_next", 1) })
         {
-            var action = rows.FirstOrDefault(row => row.Source?.Entry == null && row.Source?.Podium == null &&
+            var next = rows.FirstOrDefault(row => row.Source?.Entry == null && row.Source?.Podium == null &&
                 row.Source?.Next?["screen"]?.ToString() is "leaders" or "bhoprating" &&
-                row.Source.Next["page"]?.GetValue<int>() == board.Page + offset)?.Click;
-            Show(p, v, id, action != null);
-            if (action != null) v.Controls[id] = action;
+                row.Source.Next["page"]?.GetValue<int>() == board.Page + offset)?.Source?.Next;
+            Show(p, v, id, next != null);
+            if (next != null) v.Controls[id] = () => Remote(p, v, next);
         }
         Text(menu, p, v, "pageNumber", board.Page + " / " + board.Pages);
         Show(p, v, "PageNumber", true);
