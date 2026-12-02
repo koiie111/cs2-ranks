@@ -5,6 +5,19 @@ namespace RanksHud;
 
 public sealed partial class RanksHud
 {
+    private static string OwnPlaceText(string label)
+    {
+        const string prefix = "Вы · #";
+        if (!label.StartsWith(prefix, StringComparison.Ordinal)) return label;
+
+        var place = label.AsSpan(prefix.Length);
+        int separator = place.IndexOf(' ');
+        if (separator >= 0) place = place[..separator];
+        return int.TryParse(place, out int position) && position > 0
+            ? "Ваше место в рейтинге — #" + N(position)
+            : "Ваше место: вне рейтинга";
+    }
+
     private void DrawBoard(CCSPlayerController p, Viewer v, JsonObject query, BoardPage board, Row[] rows)
     {
         var tools = rows.FirstOrDefault(row => row.Source?.Next?["screen"]?.ToString() == "tools");
@@ -30,7 +43,7 @@ public sealed partial class RanksHud
         if (tools?.Click != null) v.Controls["board_tools"] = tools.Click;
         if (own?.Click != null) {
             v.Controls["board_self"] = own.Click;
-            Text(menu, p, v, "own", own.Text + "   ›");
+            Text(menu, p, v, "own", OwnPlaceText(own.Text));
             Show(p, v, "board_self", true);
         }
 

@@ -411,7 +411,8 @@
             </Panel>
           </Button>
           <Button id="board_self" class="Own Hide">
-            <Label class="Text" text="{s:own}" hittest="false" />
+            <Label class="OwnLabel" text="{s:own}" hittest="false" />
+            <Label class="EndChevron" text="›" hittest="false" />
           </Button>
           <Panel class="Actions" hittest="false">
             <Button id="ranks_cancel" class="Secondary Hide">

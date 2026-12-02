@@ -72,6 +72,7 @@ Label { font-family:Arial; color:#f1f3ed; font-size:19px; text-overflow:ellipsis
 .Filter .Text { vertical-align:center; width:90%; }
 .Pod { height:78px; padding:9px 13px; margin-top:12px; }
 .Gold, .Own { background-color:#343b2e; border-color:#616d4c; }
+.OwnLabel { width:95%; vertical-align:center; }
 .PodName { width:64%; margin-top:4px; font-size:19px; }
 .Pod .Icon { ignore-parent-flow:true; align:right center; width:76px; }
 .Columns { margin-top:8px; padding:0px 10px; }
