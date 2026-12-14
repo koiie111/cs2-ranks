@@ -3,8 +3,23 @@ using RanksApi;
 
 namespace Ranks;
 
-public partial class Ranks : IRanksHudApi
+public partial class Ranks : IRanksHudApi, IRanksExperienceRules
 {
+    public ExperienceRules Experience
+    {
+        get
+        {
+            var e = Config.Events;
+            var p = e.EventPlayerDeath;
+            var a = e.Additionally;
+            var b = e.EventPlayerBomb;
+            return new(Config.MinPlayers, Config.TypeStatistics == 1, p.Kills, p.Deaths, p.Assists, p.Suicide,
+                Config.TeamKillAllowed ? null : p.KillingAnAlly, a.Headshot, a.Penetrated, a.Thrusmoke,
+                a.Noscope, a.Attackerblind, e.EventRoundEnd.Winner, e.EventRoundEnd.Loser, e.EventRoundMvp,
+                b.PickUpBomb, b.DroppedBomb, b.PlantedBomb, b.DefusedBomb);
+        }
+    }
+
     public event Action<CCSPlayerController, int, int>? PointsChanged;
     public event Action<CCSPlayerController>? Loaded;
     public event Action<CCSPlayerController>? Resetting;

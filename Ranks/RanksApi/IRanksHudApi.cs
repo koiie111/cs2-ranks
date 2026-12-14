@@ -24,6 +24,16 @@ public interface IRanksHudApi
     int InitialPoints { get; }
 }
 
+// Optional read-only extension. Existing HUD consumers keep using the v1 capability.
+public interface IRanksExperienceRules
+{
+    ExperienceRules Experience { get; }
+}
+
+public sealed record ExperienceRules(int MinimumPlayers, bool Dynamic, int Kill, int Death, int Assist,
+    int Suicide, int? TeamPenalty, int Headshot, int Penetrated, int Smoke, int NoScope, int Blind,
+    int Win, int Loss, int Mvp, int Pickup, int Drop, int Plant, int Defuse);
+
 public interface IRanksHitDetails
 {
     static PluginCapability<IRanksHitDetails> Capability { get; } = new("ranks-hits:hud-v1");
