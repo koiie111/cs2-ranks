@@ -1065,7 +1065,7 @@ public class Config
     public bool TeamKillAllowed { get; init; }
     public bool UseCommandWithoutPrefix { get; init; }
     public bool ShowExperienceMessages { get; init; }
-    public bool ShowPopulationMessages { get; init; } = true;
+    public bool ShowPopulationMessages { get; init; }
     public int MinPlayers { get; init; }
     public int InitialExperiencePoints { get; init; }
     public bool StatisticsResetEnabled { get; init; }
