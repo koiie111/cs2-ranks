@@ -372,7 +372,7 @@ public partial class Ranks : BasePlugin
     {
         if (!RanksEnable.Value) return HookResult.Continue;
         var player = @event.Userid;
-        if (player != null)
+        if (player is { IsValid: true, IsBot: false })
             UpdateUserStatsLocal(player, shoots: 1);
 
         return HookResult.Continue;
